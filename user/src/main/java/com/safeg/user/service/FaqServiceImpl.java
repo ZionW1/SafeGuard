@@ -18,14 +18,12 @@ public class FaqServiceImpl implements FaqService{
 
     @Autowired
     FaqMapper faqMapper;
-    
+
     @Override
     public List<AdminContentVO> faqList(Option option, Page page) throws Exception {
         // TODO Auto-generated method stub
         List<AdminContentVO> faqList = faqMapper.faqList(option, page);
-        log.info("Admin FaqServiceImpl faqList() 호출" + faqList);
-
-        return faqList;    
+        return faqList;
     }
 
 
@@ -33,8 +31,7 @@ public class FaqServiceImpl implements FaqService{
     public AdminContentVO faqSelect(String faqId) throws Exception {
         // TODO Auto-generated method stub
         AdminContentVO faqSelect = faqMapper.faqSelect(faqId);
-        log.info("Admin FaqServiceImpl faqSelect() 호출" + faqSelect);
         return faqSelect;
     }
-    
+
 }

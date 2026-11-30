@@ -29,7 +29,6 @@ public class BannerServiceImpl implements BannerService{
     @Override
     public List<BannerVO> bannerList(Option option, Page page) throws Exception {
         // TODO Auto-generated method stub
-        log.info(":::::::::: BannerServiceImpl.bannerList() ::::::::::");
         int total = count(option);
         if(total > 3){
             // page.setCount(total);
@@ -41,6 +40,7 @@ public class BannerServiceImpl implements BannerService{
 
     @Override
     public int count(Option option) throws Exception {
+        // TODO Auto-generated method stub
         return bannerMapper.count(option);
     }
 
@@ -55,14 +55,9 @@ public class BannerServiceImpl implements BannerService{
     @Override
     public int bannerUpdate(BannerVO bannerVO) throws Exception {
         // TODO Auto-generated method stub
-        log.info("수정 처리 impl : " + bannerVO);
         int result = bannerMapper.bannerUpdate(bannerVO);
-        log.info("수정 처리 후 : " + bannerVO.getFile());
 
         MultipartFile file = bannerVO.getFile();
-
-        // uploadFile.setStatusId(bannerVO.getId());
-        // uploadFile.setId(bannerVO.getId());
 
         if(file != null){
             FilesVO uploadFile = new FilesVO();
@@ -78,13 +73,6 @@ public class BannerServiceImpl implements BannerService{
             uploadFile.setTargetId(bannerVO.getBannerId());
             uploadFile.setMimeType("");
 
-            // uploadFile.setId(bannerVO.getBannerId());
-            // uploadFile.setStatusId(bannerVO.getBannerId());
-            // uploadFile.setStatus("banner");
-
-            log.info(null+":::::::::: banner update file :::::::::: bannerVO " + bannerVO);
-            log.info(null+":::::::::: banner update file :::::::::: uploadFile " + uploadFile);
-            // fileService.bannerFileRemove(uploadFile);
             fileService.bannerUpload(uploadFile);
         }
 
@@ -94,18 +82,12 @@ public class BannerServiceImpl implements BannerService{
     @Override
     public int bannerInsert(BannerVO bannerVO) throws Exception {
         // TODO Auto-generated method stub
-        log.info("등록 처리 impl : " + bannerVO);
         int result = bannerMapper.bannerInsert(bannerVO);
 
         MultipartFile file = bannerVO.getFile();
 
         if(result > 0 && file != null){
             FilesVO uploadFile = new FilesVO();
-            // uploadFile.setFile(file);
-            // uploadFile.setFileSize(file.getSize());
-            // uploadFile.setStatus("BANNER");
-            // // uploadFile.setStatusId(bannerVO.getId());
-            // fileService.bannerUpload(uploadFile);
 
             uploadFile.setFile(file);
             uploadFile.setFileSize(file.getSize());
@@ -113,19 +95,16 @@ public class BannerServiceImpl implements BannerService{
             uploadFile.setTargetType("banner");
             uploadFile.setTargetId(bannerVO.getBannerId());
             uploadFile.setMimeType("");
-
             uploadFile.setId(bannerVO.getBannerId());
             uploadFile.setStatusId(bannerVO.getBannerId());
             uploadFile.setStatus("banner");
-            log.info("등록 처리 uploadFile : " + uploadFile);
+
             fileService.bannerUpload(uploadFile);
         }
         int total = count(new Option());
-        log.info(":::::::::: banner insert total :::::::::: " + total);
 
         if(total > 3){
             int oldRemove = bannerMapper.bannerOldRemove();
-            log.info(":::::::::: banner insert oldRemove :::::::::: " + oldRemove);
         }
         return result;
     }

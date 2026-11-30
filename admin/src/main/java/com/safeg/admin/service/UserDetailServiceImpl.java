@@ -26,10 +26,6 @@ public class UserDetailServiceImpl implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        log.info(":::::::::: UserDetailServiceImpl ::::::::::");
-        log.info("- 사용자 정의 인증을 위해, 사용자 정보 조회");
-        log.info("- username 1 : " + username);
-
         UserVO user = null;
         try {
             // 👩‍💼 사용자 정보 및 권한 조회
@@ -41,13 +37,9 @@ public class UserDetailServiceImpl implements UserDetailsService {
             throw new UsernameNotFoundException("사용자를 찾을 수 없습니다." + username);
         }
 
-        // 🔐 CustomUser ➡ UserDetails
-        // log.info("- getPassword 1 : " + user.getPassword());
-
         CustomUser customUser = new CustomUser(user);
-        // log.info("- username 2 : " + customUser);
 
         return customUser;
     }
-    
+
 }

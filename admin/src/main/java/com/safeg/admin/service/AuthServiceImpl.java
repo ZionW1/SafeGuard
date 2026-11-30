@@ -120,8 +120,7 @@ public class AuthServiceImpl implements AuthService {
                 phoneAuth.setAuthCode(authCode);
                 phoneAuth.setExpiresAt(LocalDateTime.now().plusMinutes(3));
                 phoneAuthRepository.save(phoneAuth);
-
-                log.info("인증번호 발송 및 DB 저장 완료: " + phoneNumber);
+                
                 return true;
 
             } catch (Exception e) {

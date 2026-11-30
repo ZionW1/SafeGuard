@@ -9,38 +9,38 @@
     <link rel="stylesheet" href="/css/style.css" />
     <style>
     h1 {
-      font-size: 1.5rem;
-      font-weight: 700;
+        font-size: 1.5rem;
+        font-weight: 700;
     }
 
 
     label {
-      width: 130px;
-      font-weight: 600;
-      color: #222;
+        width: 130px;
+        font-weight: 600;
+        color: #222;
     }
 
     .mypageInput{
-      flex: 1;
-      padding: 15px 10px;
-      border: 1px solid #ccc;
-      border-radius: 4px;
-      font-size: 1rem;
+        flex: 1;
+        padding: 15px 10px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        font-size: 1rem;
     }
     input[readonly] {
-      background-color: #f0f0f0;
-      cursor: not-allowed;
+        background-color: #f0f0f0;
+        cursor: not-allowed;
     }
     .mypage_button {
-      margin-top: 10px;
-      padding: 10px 20px;
-      font-size: 1.1rem;
-      border: none;
-      border-radius: 5px;
-      background-color: #f09a67;
-      color: white;
-      margin-right: 5px;
-      cursor: pointer;
+        margin-top: 10px;
+        padding: 10px 20px;
+        font-size: 1.1rem;
+        border: none;
+        border-radius: 5px;
+        background-color: #f09a67;
+        color: white;
+        margin-right: 5px;
+        cursor: pointer;
     }
         .mypage_button_width {
             width: 100%;
@@ -68,17 +68,17 @@
         /* cursor: pointer; */
         }
     button:hover {
-      background-color: #e28342;
+        background-color: #e28342;
     }
     .left-container {
-    display: flex;
-    flex-direction: column;  /* 세로 정렬 (이미지 위, 텍스트 아래) */
-    align-items: center;     /* 가로 중심 정렬 */
-    justify-content: center; /* 세로 중심 정렬 */
-    height: 100%;            /* 부모 컨테이너 높이에 맞춤 (필요에 따라 조절) */
-    width: 100%;             /* 부모 컨테이너 너비에 맞춤 */
-    box-sizing: border-box;  /* 패딩, 보더 포함 */
-    padding: 10px;           /* 영역 내 간격 */
+        display: flex;
+        flex-direction: column;  /* 세로 정렬 (이미지 위, 텍스트 아래) */
+        align-items: center;     /* 가로 중심 정렬 */
+        justify-content: center; /* 세로 중심 정렬 */
+        height: 100%;            /* 부모 컨테이너 높이에 맞춤 (필요에 따라 조절) */
+        width: 100%;             /* 부모 컨테이너 너비에 맞춤 */
+        box-sizing: border-box;  /* 패딩, 보더 포함 */
+        padding: 10px;           /* 영역 내 간격 */
     }
     .mypage_address {
         margin-right: 5px;
@@ -88,23 +88,6 @@
     }
     </style>
     <script src="//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
-
-    <script th:inline="javascript">
-        /*<![CDATA[*/
-        const isAuthenticated = /*[[${#authentication.principal != 'anonymousUser'}]]*/ false; // 서버에서 boolean 값 주입
-        if (isAuthenticated) {
-            console.log("JavaScript: 사용자 로그인 상태입니다.");
-        } else {
-            console.log("JavaScript: 사용자 로그인 상태가 아닙니다.");
-        }
-        /*]]>*/
-        document.addEventListener('DOMContentLoaded', function () {
-
-        });
-
-        // const csrfToken = /*[[${_csrf.token}]]*/ '';
-        // const csrfHeaderName = /*[[${_csrf.headerName}]]*/ '';
-    </script>
 </head>
 <body>
     <main layout:fragment="content">
@@ -210,12 +193,11 @@
     <!-- ✅ 드래그앤드롭 스크립트 -->
     <script th:inline="javascript">
         document.addEventListener('DOMContentLoaded', function() {
-            const userInfo = /*[[${userInfo}]]*/ null;
-            const privAgree = document.getElementById('privAgree');
             // CSRF 토큰 전역 설정 (Meta 태그에서 가져오기)
             const csrfToken = document.querySelector('meta[name="_csrf"]')?.getAttribute('content');
             const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.getAttribute('content');
-
+            const userInfo = /*[[${userInfo}]]*/ null;
+            const privAgree = document.getElementById('privAgree');
             const idCert = document.getElementById("id_drop");
             const dropCert = document.getElementById("cert_drop");
             const idImage = document.getElementById("idImage");
@@ -225,11 +207,9 @@
             const idPlaceholderMessage = document.getElementById("id_placeholder_message");
             const certPlaceholderMessage = document.getElementById("cert_placeholder_message");
             const certUploadForm = document.getElementById("certForm");
-
             const courseNum = document.getElementById('courseNum');
             const residentNum = document.getElementById('residentNum');
             const residentNumError = document.getElementById('residentNumError');
-            console.log("JavaScript: 사용자 정보", userInfo.privAgree);
 
             if(userInfo.privAgree == 'Y') {
                 privAgree.checked = true;
@@ -370,8 +350,6 @@
                     formData.append('id', document.querySelector('input[name="id"]').value);
                     formData.append('userId', document.querySelector('input[name="userId"]').value);
 
-                    console.log("FormData 확인:", formData.get('idImage'), formData.get('certImage'), formData.get('courseNum'), formData.get('residentNum'));
-
                     fetch('/mypage/uploadImage', {
                         method: 'POST',
                         headers: { [csrfHeader]: csrfToken },
@@ -387,7 +365,6 @@
             }
 
             let user1 = /*[[${user}]]*/ null;
-            console.log("JavaScript: 사용자 정보", user1);
         });
 
         function imageUpload (imageUpload, type) {

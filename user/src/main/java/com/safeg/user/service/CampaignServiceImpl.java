@@ -57,7 +57,6 @@ public class CampaignServiceImpl implements CampaignService{
         }
 
         int overlapCount = campaignMapper.scheduleOverlap(userCampaignVO);
-        log.info("overlapCount : " + overlapCount);
         if (overlapCount > 0) {
             // 중복된 일정이 있음
             return "OVERLAP";
@@ -67,7 +66,7 @@ public class CampaignServiceImpl implements CampaignService{
                                             // startDate와 endDate 모두 포함
                                             .limit(endDate.toEpochDay() - startDate.toEpochDay() + 1)
                                             .collect(Collectors.toList());
-        log.info("datesInRange " + datesInRange);
+
         // 4. 각 날짜별로 DB에 삽입할 DTO 객체 생성
         List<UserCampaignVO> dailyEntriesToInsert = new ArrayList<>();
         for (LocalDate date : datesInRange) {
@@ -87,21 +86,15 @@ public class CampaignServiceImpl implements CampaignService{
 
         // 5. 매퍼를 통해 DB에 배치 삽입 (또는 하나씩 삽입)
         if (!dailyEntriesToInsert.isEmpty()) {
-            log.info("dailyEntriesToInsert " + dailyEntriesToInsert);
-
             result = campaignMapper.campaignApply(dailyEntriesToInsert);
-            // applyMapper.insertUserCampaignPeriod(dailyEntriesToInsert); // 아래 Mapper 메서드 참조
         }
 
         if(result >= 1) {
-            log.info("updateApplicants : " + userCampaignVO.getApplicantsNum());
             result1 = campaignMapper.updateApplicants(userCampaignVO);
         }
-        // int result = campaignMapper.campaignApply(userCampaignVO);
 
         CampaignVO campaignsVO = campaignMapper.notActiveCampaign(userCampaignVO.getCampaignId());
 
-        log.info("notActiveCampaign : " + campaignsVO);
         if (campaignsVO != null) {
             try {
                 updateCampaign(campaignsVO.getCampaignId());
@@ -119,9 +112,7 @@ public class CampaignServiceImpl implements CampaignService{
     }
 
     public String overlapTitle(UserCampaignVO userCampaignVO) throws Exception {
-        log.info("overlapTitle userCampaignVO : " + userCampaignVO);
         String duplicateTitle = campaignMapper.overlapTitle(userCampaignVO);
-        log.info("조회된 중복 타이틀: [" + duplicateTitle + "]"); // 대괄호를 붙여서 공백이나 빈값 확인
 
         // 값이 정말로 있을 때만(null이 아니고, 비어있지 않고, 공백만 있는게 아닐 때) 리턴
         if (duplicateTitle != null && !duplicateTitle.trim().isEmpty()) {
@@ -158,7 +149,6 @@ public class CampaignServiceImpl implements CampaignService{
     public List<CampaignVO> closedCampaign() throws Exception {
         // TODO Auto-generated method stub
         List<CampaignVO> closedCampaign = campaignMapper.closedCampaign();
-
         return closedCampaign;
     }
 
@@ -173,14 +163,12 @@ public class CampaignServiceImpl implements CampaignService{
     public List<UserCampaignVO> campaignApplied(String userId, Long campaignId) throws Exception {
         // TODO Auto-generated method stub
         List<UserCampaignVO> campaignApplied = campaignMapper.campaignApplied(userId, campaignId);
-
         return campaignApplied;
     }
 
     public List<CampaignVO> searchCampaign(String schCamp) throws Exception {
         // TODO Auto-generated method stub
         List<CampaignVO> searchCampaign = campaignMapper.searchCampaign(schCamp);
-
         return searchCampaign;
     }
 
@@ -188,8 +176,6 @@ public class CampaignServiceImpl implements CampaignService{
     public List<CampaignVO> campaignProgress() throws Exception {
         // TODO Auto-generated method stub
         List<CampaignVO> campaignProgress = campaignMapper.campaignProgress();
-        log.info("campaignProgress : " + campaignProgress.toString());
-
         return campaignProgress;
     }
 
@@ -197,7 +183,6 @@ public class CampaignServiceImpl implements CampaignService{
     public List<CampaignVO> campaignGuard() throws Exception {
         // TODO Auto-generated method stub
         List<CampaignVO> campaignGuard = campaignMapper.campaignGuard();
-
         return campaignGuard;
     }
 
@@ -205,7 +190,6 @@ public class CampaignServiceImpl implements CampaignService{
     public List<CampaignVO> campaignFulfill() throws Exception {
         // TODO Auto-generated method stub
         List<CampaignVO> campaignFulfill = campaignMapper.campaignFulfill();
-
         return campaignFulfill;
     }
 
@@ -213,29 +197,19 @@ public class CampaignServiceImpl implements CampaignService{
     @Transactional
     public int applyCancel(Long userNo, Long campaignId, LocalDate eventStr, LocalDate eventEnd) throws Exception {
         // TODO Auto-generated method stub
+        List<LocalDate> datesInRange = Stream.iterate(eventStr, date -> date.plusDays(1)).limit(eventEnd.toEpochDay() - eventStr.toEpochDay() + 1).collect(Collectors.toList());
 
-        List<LocalDate> datesInRange = Stream.iterate(eventStr, date -> date.plusDays(1))
-                                            // startDate와 endDate 모두 포함
-                                            .limit(eventEnd.toEpochDay() - eventStr.toEpochDay() + 1)
-                                            .collect(Collectors.toList());
-        log.info("applyCancel - datesInRange : " + datesInRange);
         int initStatus = 0;
         for (LocalDate date : datesInRange) {
-            log.info("applyCancel - initStatus for date {}", date);
             initStatus = initStatus + campaignMapper.applyCancel(userNo, campaignId, date);
-            log.info("applyCancel - initStatus for date {}: {}", date, initStatus);
         }
 
         if(initStatus >= 1) {
             int applyList = applyMapper.applyList(userNo, campaignId);
-            log.info("applyCancel - applyList after cancel: " + applyList);
             if(applyList == 0) {
                 applyMapper.applicantsMinus(campaignId);
             }
         }
-
-        // int initStatus = applyMapper.rosterRemove(userNo, campaignId, eventStr, eventEnd);
-        // applyMapper.applicantsMinus(campaignId);
 
         return initStatus;
     }

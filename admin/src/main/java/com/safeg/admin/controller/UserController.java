@@ -222,21 +222,14 @@ public class UserController {
             try {
                 // 보내주신 EncryptionUtil의 encrypt 메서드 호출
                 String encryptedData = EncryptionUtil.encrypt(userVO.getResidentNum());
-                log.info("::::: 주민등록번호 암호화 성공 ::::: " + encryptedData);
 
                 // 암호화된 텍스트(Base64 형태)를 다시 VO에 저장
                 userVO.setResidentNum(encryptedData);
-
-                log.info("::::: 주민등록번호 암호화 성공 :::::");
             } catch (Exception e) {
-                log.error("::::: 주민등록번호 암호화 중 오류 발생 :::::", e);
-                // response.put("result", "FAIL");
-                // response.put("message", "보안 처리 중 오류가 발생했습니다.");
                 return "주민등록번호 암호화 중 오류 발생";
             }
         }
 
-        log.info("userVO : " + userVO);
         int result = userService.userInfoUpdate(userVO);
 
         FilesVO file = fileService.select(userId);
@@ -256,11 +249,6 @@ public class UserController {
     public String user04(@RequestParam("id") String id) throws Exception {
         int result = userService.userRemove(id);
 
-        if(result > 0){
-            log.info("user04 userRemove success");
-        } else {
-            log.info("user04 userRemove fail");
-        }
         return "redirect:/user01";
     }
 

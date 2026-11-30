@@ -14,17 +14,12 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.util.UriComponentsBuilder;
 
 import com.safeg.user.service.CampaignService;
-import com.safeg.user.service.FileService;
 import com.safeg.user.service.UserService;
 import com.safeg.user.vo.CampaignVO;
 import com.safeg.user.vo.CustomUser;
-import com.safeg.user.vo.FilesVO;
 import com.safeg.user.vo.Option;
 import com.safeg.user.vo.Page;
 import com.safeg.user.vo.UserCampaignVO;
@@ -47,12 +42,9 @@ public class CampaignController {
     @SuppressWarnings("null")
     @GetMapping("/campaign/{campaignId}")
     public String campaign01( @PathVariable("campaignId") Long campaignId, @AuthenticationPrincipal CustomUser authUser, Model model) throws Exception { // , @RequestParam("id") String id, @RequestParam("userId") String userId) throws Exception{
-        // log.info(":::::::::: campaign01 화면 :::::::::: " + id +" :::::::::: " +  userId); ;
-        log.info(":::::::::: campaign01 화면 authUser :::::::::: " + authUser);
 
-       // 캠페인 상세 정보 조회
+        // 캠페인 상세 정보 조회
         CampaignVO campaignSelect = campaignsService.campaignSelect(campaignId);
-        log.info("campaignSelect : " + campaignSelect.toString());
         if (campaignSelect == null) {
             log.error("ID가 {}인 캠페인을 찾을 수 없습니다.", campaignId);
             // 에러 페이지로 바로 보내거나 리다이렉트
@@ -146,97 +138,14 @@ public class CampaignController {
         return "campaign/campaign01";
     }
 
-    // // 상세보기 처리
-    // @GetMapping("/campaign02")
-    // public String campaign0102(Model model, @RequestParam("id") String id) throws Exception {
-    //     log.info(":::::::::: select :::::::::: " + id);
-
-    //     CampaignVO campaignSelect = campaignsService.campaignSelect(id);
-    //     List<UserVO> leaderList = campaignsService.leaderList();
-    //     List<CampaignVO> securityType = campaignsService.securityType();
-    //     FilesVO file = fileService.select(id);
-
-    //     log.info("campaignSelect : " + campaignSelect);
-    //     log.info("leaderList : " + leaderList);
-    //     log.info("securityType : " + securityType);
-    //     log.info("file : " + file);
-
-    //     model.addAttribute("campaignSelect", campaignSelect);
-    //     model.addAttribute("leaderList", leaderList);
-    //     model.addAttribute("securityType", securityType);
-    //     if(file != null){
-    //         model.addAttribute("file", file);
-    //     }
-    //     return "/campaign/select";
-    // }
-
-    // @GetMapping("/campaign03")
-    // public String campaign0103(Model model) throws Exception{
-    //     log.info(":::::::::: 인서트 ::::::::::");
-
-    //     List<UserVO> leaderList = campaignsService.leaderList();
-    //     List<CampaignVO> securityType = campaignsService.securityType();
-
-    //     log.info("leaderList : " + leaderList);
-    //     log.info("securityType : " + securityType);
-
-    //     model.addAttribute("leaderList", leaderList);
-    //     model.addAttribute("securityType", securityType);
-
-    //     return "/campaign/insert";
-    // }
-
-    // // 등록 처리
-    // @PostMapping("/campaign04")
-    // public String insertPost(CampaignVO campaignsVO) throws Exception {
-    //     log.info("등록 처리");
-    //     log.info("campaignsVO : " + campaignsVO);
-    //     // campaignsVO.setCampaignStatusId(1);
-
-    //     int result = campaignsService.campaignInsert(campaignsVO);
-    //     if(result > 0){
-    //         return "redirect:/";
-    //     }
-    //     return "redirect:/campaign/insert?error";
-    //     // return "redirect:/board/insert?error";
-    // }
-
-    // // 수정 처리
-    // @PostMapping("/campaign05")
-    // public String updatePost(CampaignVO campaign) throws Exception{
-    //     log.info("수정 처리 : " + campaign);
-    //     int result = campaignsService.campaignUpdate(campaign);
-    //     if(result > 0){
-    //         return "redirect:/campaign/list";
-    //     }
-    //     return "redirect:/campaign/update?error&id="+campaign.getCampaignId();
-    // }
-
-    // // 수정 처리
-    // @PostMapping("/delete")
-    // public String deletePost(@RequestParam("id") String id) throws Exception{
-    //     log.info("수정 처리 : " + id);
-    //     int result = campaignsService.campaignDelete(id);
-    //     if(result > 0){
-    //         return "redirect:/admin/campaign/list";
-    //     }
-    //     return "redirect:/admin/campaign/update?error&id="+id;
-    // }
-
     @GetMapping("/closedCampaign")
     public String closedCampaign(@AuthenticationPrincipal CustomUser authUser, Model model, @ModelAttribute("option") Option option, Page page) throws Exception{
-        log.info("closedCampaign");
-
         if(authUser != null){
             UserVO user = authUser.getUserVo();
-            // UserCampaignVO campaignApply = mainService.campaignApply(user.getUserId());
             model.addAttribute("user", user);
-            // model.addAttribute("campaignApply", campaignApply);
         }
 
         List<CampaignVO> closedCampaign = campaignsService.closedCampaign();
-        log.info("closedCampaign" + closedCampaign);
-
         model.addAttribute("closedCampaign", closedCampaign);
 
         return "campaign/campaign09";
@@ -245,49 +154,24 @@ public class CampaignController {
 
     @GetMapping("/search")
     public String searchCampaign(@RequestParam("schCamp") String schCamp, Model model) throws Exception {
-        log.info("1. 검색 시작: " + schCamp);
-
         List<CampaignVO> list = null;
 
         if (schCamp != null && !schCamp.trim().isEmpty()) {
             // 검색어가 있으면 검색 결과 조회
             list = campaignsService.searchCampaign(schCamp);
-            log.info("페이지 이동 검색 결과 개수: " + list.size());
         } else {
-            // 검색어가 없으면 전체 목록 조회
             // list = campaignsService.selectAllCampaigns();
         }
         model.addAttribute("campaignList", list); // HTML에서 사용하는 이름과 일치해야 함
         model.addAttribute("keyword", schCamp);    // 검색창에 검색어 유지용
-        log.info("3. 모델 담기 완료, 조각 리턴 직전");
-        // "파일명 :: 조각이름" 형태로 리턴 (Thymeleaf Fragment 활용)
+
         return "campaign/campaignSearch";
     }
 
-//     @GetMapping("/campaign/list")
-// public String campaignList(@RequestParam(value = "schCamp", required = false) String schCamp, Model model) {
-//     List<CampaignVO> list;
-
-//     if (schCamp != null && !schCamp.trim().isEmpty()) {
-//         // 검색어가 있으면 검색 결과 조회
-//         list = campaignsService.searchCampaign(schCamp);
-//         log.info("페이지 이동 검색 결과 개수: " + list.size());
-//     } else {
-//         // 검색어가 없으면 전체 목록 조회
-//         list = campaignsService.selectAllCampaigns();
-//     }
-
-//     model.addAttribute("campaignList", list); // HTML에서 사용하는 이름과 일치해야 함
-//     model.addAttribute("keyword", schCamp);    // 검색창에 검색어 유지용
-
-//     return "campaign/list"; // 전체 페이지 리턴
-// }
-
-@GetMapping("/campaign04")
+    @GetMapping("/campaign04")
     public String campaign04(@AuthenticationPrincipal CustomUser authUser, Model model) throws Exception {
         // 진행 캠페인 정보 조회
         List<CampaignVO> campaignProgress = campaignsService.campaignProgress();
-                log.info("campaignProgress : " + campaignProgress.toString());
 
         // 로그인된 사용자가 있을 경우
         if (authUser != null) {
@@ -301,9 +185,7 @@ public class CampaignController {
 
     @GetMapping("/campaign05")
     public String campaign05(@AuthenticationPrincipal CustomUser authUser, Model model) throws Exception {
-        log.info(":::::::::: campaign01 화면 authUser :::::::::: " + authUser);
-
-       // 진행 캠페인 정보 조회
+        // 진행 캠페인 정보 조회
         List<CampaignVO> campaignGuard = campaignsService.campaignGuard();
         // 로그인된 사용자가 있을 경우
         if (authUser != null) {
@@ -317,7 +199,7 @@ public class CampaignController {
 
     @GetMapping("/campaign06")
     public String campaign06(@AuthenticationPrincipal CustomUser authUser, Model model) throws Exception {
-       // 진행 캠페인 정보 조회
+        // 진행 캠페인 정보 조회
         List<CampaignVO> campaignFulfill = campaignsService.campaignFulfill();
         // 로그인된 사용자가 있을 경우
         if (authUser != null) {
@@ -329,13 +211,11 @@ public class CampaignController {
         return "campaign/campaign06";
     }
 
-    @PatchMapping("/applyCancel/{userNo}/{campaignId}/{eventStr}/{eventEnd}")
     // 명단 삭제
+    @PatchMapping("/applyCancel/{userNo}/{campaignId}/{eventStr}/{eventEnd}")
     public ResponseEntity<?> applyCancel(@PathVariable("userNo") Long userNo, @PathVariable("campaignId") Long campaignId, @PathVariable("eventStr") LocalDate eventStr, @PathVariable("eventEnd") LocalDate eventEnd) throws Exception {
-        log.info("userNo : " + userNo + ", campaignId : " + campaignId + ", eventStr : " + eventStr + ", eventEnd : " + eventEnd);
         int initStatus = campaignsService.applyCancel(userNo, campaignId, eventStr, eventEnd);
         if(initStatus > 0) {
-            log.info("명단 삭제 성공");
             return ResponseEntity.ok().body("{\"message\": \"명단 삭제 성공.\"}");
         } else {
             log.error("명단 삭제 실패");

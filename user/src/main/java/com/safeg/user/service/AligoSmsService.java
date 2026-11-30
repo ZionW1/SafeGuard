@@ -18,9 +18,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.scheduling.annotation.Async;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 @Service
@@ -42,8 +40,6 @@ public class AligoSmsService {
     RestTemplate restTemplate = new RestTemplate();
 
     public boolean sendAuthSms(String phoneNumber, String authCode) throws JsonMappingException, JsonProcessingException {
-        log.info("AligoSmsService 전송 시도: {} , 코드: {}", phoneNumber, authCode);
-        
         RestTemplate restTemplate = new RestTemplate();
 
         // 1. 반드시 MultiValueMap을 사용해야 하며, @Value로 받은 변수를 넣어야 합니다.
@@ -53,9 +49,8 @@ public class AligoSmsService {
         body.add("sender", sender);         // @Value 변수 사용
         body.add("receiver", phoneNumber);
         body.add("msg", "[SafeG] 인증번호는 [" + authCode + "] 입니다. 3분 이내에 입력해주세요.");
-        
+
         // 🚨 테스트 완료 후 문자가 실제로 오게 하려면 이 줄을 주석 처리하거나 "N"으로 바꾸세요!
-        // body.add("testmode_yn", "Y"); 
 
         // 2. 헤더 설정 (Form Data 형식)
         HttpHeaders headers = new HttpHeaders();
@@ -67,12 +62,11 @@ public class AligoSmsService {
         try {
             // 4. 전송
             ResponseEntity<String> response = restTemplate.postForEntity(ALIGO_URL, request, String.class);
-            log.info("알리고 전체 응답: " + response.getBody());
 
             if (response.getStatusCode() == HttpStatus.OK) {
                 ObjectMapper objectMapper = new ObjectMapper();
                 JsonNode root = objectMapper.readTree(response.getBody());
-                
+
                 // 알리고는 성공 시 result_code가 정수 1 또는 문자열 "1"로 옵니다.
                 String resultCode = root.path("result_code").asText();
                 return "1".equals(resultCode);
@@ -80,14 +74,12 @@ public class AligoSmsService {
         } catch (Exception e) {
             log.error("알리고 통신 중 에러 발생: ", e);
         }
-        
+
         return false;
     }
 
     public boolean sendSmsApply(Long campaignId, List<UserCampaignVO> userCampaignVO) {
         // TODO Auto-generated method stub
-        log.info("AligoSmsService 캠페인 : {} , 날짜 : {}", campaignId, userCampaignVO);
-        
         RestTemplate restTemplate = new RestTemplate();
 
         // 1. 반드시 MultiValueMap을 사용해야 하며, @Value로 받은 변수를 넣어야 합니다.
@@ -97,9 +89,6 @@ public class AligoSmsService {
         body.add("sender", sender);         // @Value 변수 사용
         body.add("receiver", "01038966824");
         body.add("msg", "http://행집.com/apply/userCampaignApply/" + campaignId);
-        
-        // 🚨 테스트 완료 후 문자가 실제로 오게 하려면 이 줄을 주석 처리하거나 "N"으로 바꾸세요!
-        // body.add("testmode_yn", "Y"); 
 
         // 2. 헤더 설정 (Form Data 형식)
         HttpHeaders headers = new HttpHeaders();
@@ -111,12 +100,11 @@ public class AligoSmsService {
         try {
             // 4. 전송
             ResponseEntity<String> response = restTemplate.postForEntity(ALIGO_URL, request, String.class);
-            log.info("알리고 전체 응답: " + response.getBody());
 
             if (response.getStatusCode() == HttpStatus.OK) {
                 ObjectMapper objectMapper = new ObjectMapper();
                 JsonNode root = objectMapper.readTree(response.getBody());
-                
+
                 // 알리고는 성공 시 result_code가 정수 1 또는 문자열 "1"로 옵니다.
                 String resultCode = root.path("result_code").asText();
                 return "1".equals(resultCode);
@@ -129,21 +117,21 @@ public class AligoSmsService {
 
     public boolean sendEventNotice(String receiver, String eventName, String count, String period, String link) {
         RestTemplate restTemplate = new RestTemplate();
-    
+
         // 1. 헤더 설정
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
-    
+
         // 2. 파라미터 설정 (알림톡 전용 키값 사용)
         MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
         params.add("apikey", apiKey);      // SMS는 'key'였으나 알림톡은 'apikey'
         params.add("userid", userId);      // SMS는 'user_id'였으나 알림톡은 'userid'
         params.add("senderkey", "알리고에서_발급받은_발신키"); // 발신번호가 아니라 '발신키'입니다!
-        params.add("tpl_code", "UG_4123"); 
+        params.add("tpl_code", "UG_4123");
         params.add("sender", sender);      // 등록된 발신번호
         params.add("receiver_1", receiver);
         params.add("subject_1", "행사 명단 발표 안내");
-        
+
         // 템플릿과 100% 일치해야 함 (공백, 줄바꿈 주의)
         String message = String.format("[SafeGuard] %s 명단이 발표되었습니다!\n\n" +
                 "[확정인원] : %s명\n" +
@@ -153,18 +141,14 @@ public class AligoSmsService {
                 "- 모집인원 출석 시 모바일 명단을 꼭! 확인하세요!\n" +
                 "- 명단의 '출석체크' 버튼을 상황에 맞게 반드시 눌러주세요\n\n" +
                 "[담당자 연결] : 010-XXXX-XXXX", eventName, count, period, link);
-        
+
         params.add("message_1", message);
-        
-        // 버튼이 있다면 추가 (템플릿 신청 시 버튼을 넣었다면 필수)
-        // params.add("button_1", "{\"button\":[{\"name\":\"명단 확인하기\",\"linkType\":\"WL\",\"linkMo\":\"" + link + "\",\"linkPc\":\"" + link + "\"}]}");
-    
+
         HttpEntity<MultiValueMap<String, String>> request = new HttpEntity<>(params, headers);
-    
+
         try {
             ResponseEntity<String> response = restTemplate.postForEntity(KAKAO_URL, request, String.class);
-            log.info("알림톡 전송 응답: {}", response.getBody());
-    
+
             if (response.getStatusCode() == HttpStatus.OK) {
                 JsonNode root = new ObjectMapper().readTree(response.getBody());
                 // 알림톡도 성공 시 result_code는 "1"
@@ -175,7 +159,7 @@ public class AligoSmsService {
         }
         return false;
     }
-    
+
     @Async("taskExecutor") // 비동기 처리는 여기서!
     public CompletableFuture<Boolean> sendEventNoticeAsync(String receiver, String eventName, String count, String period, String link) {
         try {
@@ -216,15 +200,15 @@ public class AligoSmsService {
     private boolean inquiryTalk(InquiryVO inquiryVO) {
         // TODO Auto-generated method stub
 
-        
+
         String template = "[%s] 문의 접수 안내\n\n" +
         "안녕하세요. [%s]님, 문의가 접수되었습니다.\n\n" +
         "문의 유형: %s\n" +
         "캠페인명: %s\n" +
         "문의 내용: %s\n\n" +
-        "담당자가 확인 후 빠르게 답변드리겠습니다. 감사합니다.";    
+        "담당자가 확인 후 빠르게 답변드리겠습니다. 감사합니다.";
 
-        
+
         String template1 =
         "관리자님, 새로운 광고 문의가 들어왔습니다.\n"+
         "내용을 확인하고 빠르게 연락해 주세요.\n\n"+
@@ -240,8 +224,8 @@ public class AligoSmsService {
         "집결 날짜 및 시간: [%s]\n"+
         "[관리자 페이지 바로가기]";
         // "http://행집.com/admin/";
-        
-        
+
+
         String message = String.format(template1, inquiryVO.getCampaignTitle(), inquiryVO.getCompanyNm(), inquiryVO.getInquiryType(), inquiryVO.getPhoneNum(), inquiryVO.getAddress(), inquiryVO.getPayDate(), inquiryVO.getGatheringTime(), inquiryVO.getSalary(), inquiryVO.getEventDate());
         String buttonJson = "{\"button\": [{\"name\": \"관리자 페이지\", \"linkType\": \"WL\", \"linkMo\": \"http://행집.com/admin/\", \"linkPc\": \"http://행집.com/admin/\"}]}";
 
@@ -253,7 +237,7 @@ public class AligoSmsService {
         params.add("userid", userId);
         params.add("senderkey", "ff7f69c328188f85aa26867582ce55a57358b4a3");
         params.add("tpl_code", "UH_5351"); // 예: TF_0001
-        params.add("sender", sender); 
+        params.add("sender", sender);
         params.add("receiver_1", "01045558079");
         params.add("subject_1", "행사 문의");
         params.add("message_1", message);
@@ -263,17 +247,16 @@ public class AligoSmsService {
 
         try {
             ResponseEntity<String> response = restTemplate.postForEntity(KAKAO_URL, request, String.class);
-            log.info("알리고 전체 응답: " + response.getBody());
 
             if (response.getStatusCode() == HttpStatus.OK) {
                 ObjectMapper objectMapper = new ObjectMapper();
                 JsonNode root = objectMapper.readTree(response.getBody());
-                
+
                 // 알리고는 성공 시 result_code가 정수 1 또는 문자열 "1"로 옵니다.
                 String resultCode = root.path("result_code").asText();
                 return "1".equals(resultCode);
             }
-            
+
             // return "1".equals(resultCode);
         } catch (Exception e) {
             log.error("알림톡 API 통신 실패", e);
@@ -320,7 +303,7 @@ public class AligoSmsService {
         params.add("userid", userId);
         params.add("senderkey", "ff7f69c328188f85aa26867582ce55a57358b4a3");
         params.add("tpl_code", "UG_4123"); // 예: TF_0001
-        params.add("sender", sender); 
+        params.add("sender", sender);
         params.add("receiver_1", receiver);
         params.add("subject_1", "인솔자 명단 안내");
         params.add("message_1", message);
@@ -328,20 +311,18 @@ public class AligoSmsService {
 
         HttpEntity<MultiValueMap<String, String>> request = new HttpEntity<>(params, headers);
 
-
         try {
             ResponseEntity<String> response = restTemplate.postForEntity(KAKAO_URL, request, String.class);
-            log.info("알리고 전체 응답: " + response.getBody());
 
             if (response.getStatusCode() == HttpStatus.OK) {
                 ObjectMapper objectMapper = new ObjectMapper();
                 JsonNode root = objectMapper.readTree(response.getBody());
-                
+
                 // 알리고는 성공 시 result_code가 정수 1 또는 문자열 "1"로 옵니다.
                 String resultCode = root.path("result_code").asText();
                 return "1".equals(resultCode);
             }
-            
+
             // return "1".equals(resultCode);
         } catch (Exception e) {
             log.error("알림톡 API 통신 실패", e);

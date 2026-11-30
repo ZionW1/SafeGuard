@@ -178,9 +178,6 @@ public class CampaignController {
         // 3. 브라우저가 스크립트로 인식할 수 있도록 Content-Type 설정 후 응답
         HttpHeaders headers = new HttpHeaders();
 
-        List<LocalDate> datesInRange = Stream.iterate(campaignVO.getEventPeriodStr(), date -> date.plusDays(1)).limit(campaignVO.getEventPeriodEnd().toEpochDay() - campaignVO.getEventPeriodStr().toEpochDay() + 1).collect(Collectors.toList());
-
-        log.warn("datesInRange" + datesInRange);
         if (result > 0) {
             script = "<script>" +
             "   alert('수정이 완료 되었습니다.');" +
@@ -315,77 +312,19 @@ public class CampaignController {
     @PostMapping("/search/{campaignId}")
     @ResponseBody
     public List<UserVO> searchPopupUsers(@PathVariable("campaignId") Long campaignId, Option option, @RequestBody Map<String, String> paramMap) throws Exception {
-        // String keyword = option.getKeyword();
-
-        // if (keyword != null && keyword.startsWith("010")) {
-        //     option.setKeyword(EncryptionUtil.hash(option.getKeyword()));
-        // }
-        // // SQL에서 option(role, keyword 등)을 조건으로 조회한 리스트 반환
-        // return userService.userInfoList(campaignId, option);
-
         // 1. 필수 값 안전하게 추출 (Null 체크 또는 기본값 처리)
         String code = paramMap.get("code");
         String keyword = paramMap.get("keyword");
 
-        String campaignIdStr = paramMap.get("campaignId");
-        // Long campaignId = (campaignIdStr != null && !campaignIdStr.isEmpty()) ? Long.valueOf(campaignIdStr) : 0L;
-
         String dates = paramMap.get("dates");
-        String eventStr = paramMap.get("eventPeriodStr");
-        String eventEnd = paramMap.get("eventPeriodEnd");
 
         // 2. Option 객체 세팅
-        // Option option = new Option();
         option.setCode(code);
         option.setKeyword(keyword);
 
-        // LocalDate eventPeriodStr = LocalDate.parse(paramMap.get("eventPeriodStr"));
-        // LocalDate eventPeriodEnd = LocalDate.parse(paramMap.get("eventPeriodEnd"));
-
-        LocalDate eventPeriodStr = (eventStr != null && !eventStr.isEmpty()) ? LocalDate.parse(eventStr) : LocalDate.now();
-        LocalDate eventPeriodEnd = (eventEnd != null && !eventEnd.isEmpty()) ? LocalDate.parse(eventEnd) : LocalDate.now();
-
-        if("ALL".equals(dates)) {
-            dates = eventPeriodStr.toString();
-        }
-
         List<UserVO> userInfoList = campaignService.userInfoList(campaignId, option, LocalDate.parse(dates));
-        // model.addAttribute("option", option);
 
         return userInfoList;
-    }
-
-    @PostMapping("/chgDate/{campaignId}")
-    @ResponseBody // 👈 HTML이 아니라 데이터(JSON)만 리턴하겠다는 선언!
-    public List<UserVO> chgDate(@PathVariable("campaignId") Long campaignId, Option option, @RequestBody Map<String, String> paramMap) throws Exception {
-
-        String applyDate = paramMap.get("applyDateS"); // 프론트에서 보낸 날짜값 ('ALL' 또는 '2026-07-06')
-
-        // 만약 'ALL' 이면 전체 조회, 특정 날짜면 해당 날짜만 조회하는 로직 필요
-        List<UserVO> updatedUserList = null;
-        if ("ALL".equals(applyDate)) {
-            updatedUserList = userService.userInfoList(campaignId, option); // 전체 조회
-        } else {
-            updatedUserList = userService.userInfoDate(campaignId, applyDate); // 👈 날짜별 조회 (서비스에 메서드 구현 필요)
-        }
-
-        return updatedUserList; // 자바스크립트로 유저 리스트 배열이 JSON 형태로 바로 넘어감
-    }
-
-    @PostMapping("/chgRole/{campaignId}")
-    @ResponseBody // 👈 HTML이 아니라 데이터(JSON)만 리턴하겠다는 선언!
-    public List<UserVO> chgRole(@PathVariable("campaignId") Long campaignId, @RequestBody Map<String, String> paramMap, Option option) throws Exception {
-        String applyDate = paramMap.get("applyDateS"); // 프론트에서 보낸 날짜값 ('ALL' 또는 '2026-07-06')
-
-        // 만약 'ALL' 이면 전체 조회, 특정 날짜면 해당 날짜만 조회하는 로직 필요
-        List<UserVO> updatedUserList = null;
-        if ("ALL".equals(applyDate)) {
-            updatedUserList = userService.userInfoList(campaignId, option); // 전체 조회
-        } else {
-            updatedUserList = userService.userInfoDate(campaignId, applyDate); // 👈 날짜별 조회 (서비스에 메서드 구현 필요)
-        }
-
-        return updatedUserList; // 자바스크립트로 유저 리스트 배열이 JSON 형태로 바로 넘어감
     }
 
     @PostMapping("/userApply")
@@ -453,7 +392,6 @@ public class CampaignController {
     @ResponseBody
     public ResponseEntity<Map<String, Object>> leaderUpdate(@RequestBody CampaignVO dto) {
         Map<String, Object> response = new HashMap<>();
-
         try {
             int result = campaignService.leaderUpdate(dto);
             response.put("success", result > 0);

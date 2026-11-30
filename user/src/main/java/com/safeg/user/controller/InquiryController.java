@@ -1,7 +1,5 @@
 package com.safeg.user.controller;
 
-import java.util.List;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -14,12 +12,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.util.UriComponentsBuilder;
 
 import com.safeg.user.service.InquiryService;
-import com.safeg.user.vo.AdminContentVO;
 import com.safeg.user.vo.CustomUser;
 import com.safeg.user.vo.InquiryVO;
 import com.safeg.user.vo.Option;
@@ -31,10 +26,10 @@ import jakarta.servlet.http.HttpServletRequest;
 @Controller
 @Slf4j
 public class InquiryController {
-    
+
     @Autowired
     private InquiryService inquiryService;
-    
+
     @GetMapping("/inquiry01")
     public String inquiry01(Model model, HttpServletRequest request, Option option, Page page, InquiryVO inquiryVO) throws Exception {
         // List<AdminContentVO> supportList = supportService.supportList(option, page);
@@ -61,7 +56,6 @@ public class InquiryController {
     @PostMapping("/inquiry02")
     @ResponseBody // 비동기 응답을 위해 추가
     public ResponseEntity<?> inquiry02(@RequestBody InquiryVO inquiryVO) throws Exception {
-        log.info("받은 데이터: {}", inquiryVO);
         try {
             // DB 저장 로직 (service.insertSupport(supportDto) 등)
             Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();

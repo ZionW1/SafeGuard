@@ -59,17 +59,14 @@ public class AuthServiceImpl implements AuthService{
     // 인증번호 생성 및 SMS 발송, DB 저장
     @Async("smsExecutor")
     public CompletableFuture<Boolean> sendAuthCode(String phoneNumber) {
-        log.info("인증 프로세스 시작: " + phoneNumber);
         String authCode = generateAuthCode();
 
         try {
             // STEP 1: 문자 전송 (외부 API 호출 - 트랜잭션 외부)
             sendSmsWithRetry(phoneNumber, authCode);
-
             // STEP 2: DB 저장 (별도의 트랜잭션 메서드 호출)
             savePhoneAuthData(phoneNumber, authCode);
 
-            log.info("인증번호 발송 및 DB 저장 완료: " + phoneNumber);
             return CompletableFuture.completedFuture(true);
 
         } catch (Exception e) {
@@ -113,7 +110,6 @@ public class AuthServiceImpl implements AuthService{
     @Override
     public CompletableFuture<Boolean> sendApply(Long campaignId, List<UserCampaignVO> userCampaignVO) throws Exception {
         // TODO Auto-generated method stub
-        log.info("campaignId: " + campaignId);
         String authCode = generateAuthCode();
 
         return CompletableFuture.supplyAsync(() -> {
@@ -128,9 +124,7 @@ public class AuthServiceImpl implements AuthService{
                 phoneAuth.setExpiresAt(LocalDateTime.now().plusMinutes(3));
                 phoneAuthRepository.save(phoneAuth);
 
-                log.info("인증번호 발송 및 DB 저장 완료: ");
                 return true;
-
             } catch (Exception e) {
                 // 여기서 찍히는 e의 내용을 봐야 왜 실패했는지 알 수 있습니다!
                 log.error("인증 프로세스 중 치명적 에러 발생: ", e);

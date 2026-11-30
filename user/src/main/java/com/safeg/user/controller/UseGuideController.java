@@ -4,7 +4,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
 
 import com.safeg.user.service.UseGuideService;
 import com.safeg.user.vo.UseGuideVO;
@@ -15,16 +14,14 @@ import lombok.extern.slf4j.Slf4j;
 @Controller
 @Slf4j
 public class UseGuideController {
-    
+
     @Autowired
     UseGuideService useGuideService;
 
     @GetMapping("/useGuide01")
     public String useGuide01(Model model, HttpServletRequest request) throws Exception {
-
         UseGuideVO useGuide01 = useGuideService.useGuide01();
-        log.info("UseGuide saveContent success");
-        
+
         if (useGuide01 == null) {
             log.info("조회된 이용가이드 데이터가 없습니다. 빈 객체를 생성합니다.");
             useGuide01 = new UseGuideVO();
@@ -37,7 +34,7 @@ public class UseGuideController {
         }
         model.addAttribute("currentURI", request.getRequestURI());
         model.addAttribute("useGuide01", useGuide01);
-        
+
         return "useGuide/useGuide01"; // useGuide03.html
     }
 }

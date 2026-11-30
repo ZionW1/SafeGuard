@@ -30,7 +30,7 @@ public class Scheduler {
     public void campaignScheduler() {
         try {
             campaignService.updateExpiredCampaigns();
-            log.info("CampaignScheduler - 만료된 캠페인 처리 완료.");
+            log.warn("CampaignScheduler - 만료된 캠페인 처리 완료.");
         } catch (Exception e) {
             log.error("CampaignScheduler - 만료된 캠페인 처리 중 오류: {}", e.getMessage(), e);
         }
@@ -43,7 +43,7 @@ public class Scheduler {
 
         try {
             List<CampaignVO> closedCampaign = campaignService.closedCampaign();
-            log.info("대상 캠페인 수: {}", (closedCampaign != null ? closedCampaign.size() : 0));
+            log.warn("대상 캠페인 수: {}", (closedCampaign != null ? closedCampaign.size() : 0));
 
             if (closedCampaign == null || closedCampaign.isEmpty()) return;
 

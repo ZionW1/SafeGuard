@@ -20,8 +20,6 @@ public class LeaderServiceImpl implements LeaderService{
 
     public AdminContentVO leaderSelect() throws Exception{
         // TODO Auto-generated method stub
-        log.info("LeaderServiceImpl leaderSelect 호출");
-
         AdminContentVO leaderSelect = leaderMapper.leaderSelect1();
         return leaderSelect;
     }
@@ -29,8 +27,6 @@ public class LeaderServiceImpl implements LeaderService{
     @Override
     public List<UserVO> leaderList() throws Exception {
         // TODO Auto-generated method stub
-        log.info("LeaderServiceImpl leaderList 호출");
-
         List<UserVO> leaderList = leaderMapper.leaderList();
         return leaderList;
     }
@@ -38,8 +34,6 @@ public class LeaderServiceImpl implements LeaderService{
     @Override
     public AdminContentVO leaderSelect(Long id) throws Exception {
         // TODO Auto-generated method stub
-        log.info("LeaderServiceImpl leaderSelect 호출");
-
         AdminContentVO leaderSelect = leaderMapper.leaderSelect(id);
         return leaderSelect;
     }

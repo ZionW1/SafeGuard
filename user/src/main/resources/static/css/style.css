@@ -189,7 +189,7 @@ a {
     flex-direction: column;
     align-items: flex-end;
     gap: 4px;
-    margin-top: 5%;
+    margin-top: 1%;
 }
 .ad-icon {
     width: 32px;
@@ -508,9 +508,18 @@ a {
     right: -10px;
   }
 .leader-name {
+    margin: 10px;
     font-size: 1.2em;
     font-weight: 700;
 }
+    .left-view {
+        background-color: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        /* padding: 24px; */
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        margin-top: 25px;
+    }
     .left-view, .right-view {
         display: block;
         background: #fff;
@@ -2469,6 +2478,7 @@ table.bestPayList {
     border-radius: 14px;
     /* padding: 24px; */
     box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    margin-bottom: 10px;
 }
 
   /* 모바일 화면 (예: 768px 이하) */

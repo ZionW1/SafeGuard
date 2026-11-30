@@ -37,7 +37,6 @@
 
             <button type="submit" id="reRegPw" class="mrg-top10">비밀번호 재등록</button>
 
-
             <div class="links">
                 <a href="/findId">아이디 찾기</a> |
                 <a href="/findPassword">비밀번호 찾기</a>
@@ -139,7 +138,6 @@
             })
             .then(response => response.text()) // json() 대신 text()로 받기
             .then(data => {
-                console.log("서버 응답 데이터:", data);
                 // 서버에서 리턴한 문자열에 '성공'이라는 글자가 포함되어 있는지 확인
                 if (data.includes("성공") || data === "Test OK") {
                     resultMessage.style.color = 'blue';
@@ -236,7 +234,6 @@
             })
             .then(res => res.json())
             .then(data => {
-                console.log("data : " + JSON.stringify(data));
                 if(data.success == true){
                     alert("비밀번호 변경이 성공 되었습니다.\n로그인 페이지로 이동합니다.")
                     window.history.back();

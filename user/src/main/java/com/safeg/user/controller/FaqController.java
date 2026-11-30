@@ -20,14 +20,14 @@ import lombok.extern.slf4j.Slf4j;
 @Controller
 @Slf4j
 public class FaqController {
-    
+
     @Autowired
     FaqService faqService;
 
     @GetMapping("/faq01")
     public String faq01(Model model, HttpServletRequest request, Option option, Page page) throws Exception {
         List<AdminContentVO> faqList = faqService.faqList(option, page);
-        
+
         model.addAttribute("currentURI", request.getRequestURI());
         model.addAttribute("faqList", faqList);
 
@@ -39,8 +39,7 @@ public class FaqController {
                         .queryParam("orderCode", option.getOrderCode())
                         .build()
                         .toUriString();
-        log.info("pageRows : " + page.getRows());
-        
+
         model.addAttribute("pageUrl", pageUrl);
 
         return "faq/faq01";
@@ -55,11 +54,11 @@ public class FaqController {
 
         return "faq/faq02";
     }
-    
+
     @GetMapping("/faq03")
     public String faq03(Model model, HttpServletRequest request, Option option, Page page) throws Exception {
         List<AdminContentVO> faqList = faqService.faqList(option, page);
-        
+
         model.addAttribute("currentURI", request.getRequestURI());
         model.addAttribute("faqList", faqList);
 

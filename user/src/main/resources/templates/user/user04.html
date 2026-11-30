@@ -8,53 +8,10 @@
     <title>Document</title>
     <link rel="stylesheet" href="/css/style.css" />
     <style>
-        /* header {
-            padding-bottom: 10px;
-            border-bottom: 1px solid #ddd;
-            margin-bottom: 30px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        header img {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: #eee;
-        } */
         h1 {
             font-size: 1.5rem;
             font-weight: 700;
         }
-        /* form {
-            max-width: 800px;
-            margin: auto;
-        } */
-        /* .profile-preview {
-            float: left;
-            align-items: center;
-            text-align: center;
-            margin-bottom: 30px;
-            margin-left : 70px;
-        }
-        .profile-preview img {
-            width: 100px;
-            height: 100px;
-            border-radius: 50%;
-            background: #eee;
-            object-fit: cover;
-        }
-        .profile-preview p {
-            margin-top: 10px;
-            font-weight: 600;
-            font-size: 1.25rem;
-        }
-        .profile-preview .media-links a {
-            margin: 0 5px;
-            text-decoration: none;
-            color: #555;
-            font-size: 1.1rem;
-        } */
         .section-title {
             margin-top: 30px;
             margin-bottom: 10px;
@@ -97,17 +54,12 @@
             box-sizing: border-box;  /* 패딩, 보더 포함 */
             padding: 10px;           /* 영역 내 간격 */
         }
-        /* FullCalendar 기본 스타일 */
+
         @import url('https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.css');
-
-        /* 캘린더 컨테이너 스타일 */
-
     </style>
     <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js'></script>
     <script>
-        // alert("user04");
         var currentLoggedInUserId = '[[${#authentication.principal.username}]]'; // 현재 로그인한 사용자의 ID를 템플릿에서 받아옴
-        console.log("현재 로그인한 사용자 ID: " + currentLoggedInUserId);
 
         document.addEventListener('DOMContentLoaded', function() {
             var calendarEl = document.getElementById('calendar');

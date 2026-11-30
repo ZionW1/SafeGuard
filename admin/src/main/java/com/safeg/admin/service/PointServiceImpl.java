@@ -16,7 +16,6 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 @Slf4j
 public class PointServiceImpl implements PointService {
-    // Implement the methods defined in the PointService interface
 
     private final PointMapper pointMapper;
 
@@ -25,8 +24,6 @@ public class PointServiceImpl implements PointService {
         // TODO Auto-generated method stub
         // throw new UnsupportedOperationException("Unimplemented method 'getPointList'");
         int total = pointMapper.pointCount(option, page, selectedMonth); // 페이지 수 계산
-        log.info("Selected Month: {}", selectedMonth);
-        log.info("Total Points: {}", total);
         page.setTotal(total);
         List<PointHistoryVO> pointList = pointMapper.getPointList(option, page, selectedMonth);
 
@@ -42,7 +39,6 @@ public class PointServiceImpl implements PointService {
     @Override
     public int getTotalPoint(String userNo, String selectedMonth) throws Exception {
         // TODO Auto-generated method stub
-        // throw new UnsupportedOperationException("Unimplemented method 'getTotalPoints'");
         int totalPoints = pointMapper.getTotalPoint(userNo, selectedMonth);
         return totalPoints;
     }
@@ -85,26 +81,31 @@ public class PointServiceImpl implements PointService {
 
     @Override
     public int workAmount(String userNo, String selectedMonth) throws Exception {
+        // TODO Auto-generated method stub
         return pointMapper.workAmount(userNo, selectedMonth);
     }
 
     @Override
     public int leaderAmount(String userNo, String selectedMonth) throws Exception {
+        // TODO Auto-generated method stub
         return pointMapper.leaderAmount(userNo, selectedMonth);
     }
 
     @Override
     public int referrerAmount(String userNo, String selectedMonth) throws Exception {
+        // TODO Auto-generated method stub
         return pointMapper.referrerAmount(userNo, selectedMonth);
     }
 
     @Override
     public int attendAmount(String userNo, String selectedMonth) throws Exception {
+        // TODO Auto-generated method stub
         return pointMapper.attendAmount(userNo, selectedMonth);
     }
 
     @Override
     public int overPayAmount(String userNo, String selectedMonth) throws Exception {
+        // TODO Auto-generated method stub
         return pointMapper.overPayAmount(userNo, selectedMonth);
     }
 

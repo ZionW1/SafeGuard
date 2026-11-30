@@ -49,40 +49,4 @@ public class UseGuideController {
         return "redirect:/useGuide01"; // 저장 성공 후 리다이렉트될 페이지 (예: 목록 페이지)
     }
 
-    // 이미지 업로드 요청을 처리하는 컨트롤러 (이전 구현과 동일)
-    // 이 메서드는 이미 구현했으니 참고만 해
-    // @PostMapping("/upload/image")
-    // @ResponseBody
-    // public Map<String, Object> uploadImage(@RequestParam("upload") MultipartFile file) {
-    //     log.info("upload/image uploadIamge");
-    //     Map<String, Object> responseData = new HashMap<>();
-    //     if (!file.isEmpty()) {
-    //         try {
-    //             // 실제 이미지 파일을 서버 특정 경로에 저장
-    //             String fileName = UUID.randomUUID().toString() + "_" + file.getOriginalFilename();
-
-    //             File uploadDir = new File("/path/to/your/upload/directory");
-    //             if (!uploadDir.exists()) {
-    //                 uploadDir.mkdirs();
-    //             }
-    //             File targetFile = new File("/path/to/your/upload/directory", fileName); // 실제 서버 경로 지정
-    //             file.transferTo(targetFile);
-
-    //             // CKEditor에 반환할 URL (클라이언트에서 접근 가능한 경로)
-    //             String fileUrl = "/uploads/" + fileName; // /uploads는 스프링 리소스 핸들러에 설정되어야 함
-
-    //             responseData.put("uploaded", 1);
-    //             responseData.put("url", fileUrl);
-    //         } catch (IOException e) {
-    //             e.printStackTrace();
-    //             responseData.put("uploaded", 0);
-    //             responseData.put("error", Map.of("message", "파일 업로드 실패: " + e.getMessage()));
-    //         }
-    //     } else {
-    //         responseData.put("uploaded", 0);
-    //         responseData.put("error", Map.of("message", "업로드할 파일이 없습니다."));
-    //     }
-    //     return responseData;
-    // }
-
 }

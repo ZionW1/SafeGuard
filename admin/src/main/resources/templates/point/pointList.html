@@ -71,13 +71,15 @@
                             <td><span th:text="${point.userId}"></span></td>
                             <td><span th:text="${point.userNm}"></span></td>
                             <!-- <td th:text="|${point.user_nm} (${point.mission_month})|"></td> -->
-                            <td><span th:text="${point.workCount}"></span></td>
-                            <td><span th:text="${#numbers.formatInteger(point.workAmount, 3, 'COMMA')}"></span></td>
-                            <td><span th:text="${#numbers.formatInteger(point.referralAmount, 3, 'COMMA')}"></span></td>
-                            <td><span th:text="${#numbers.formatInteger(point.attendAmount, 3, 'COMMA')}"></span></td>
-                            <td><span th:text="${#numbers.formatInteger(point.leaderAmount, 3, 'COMMA')}"></span></td>
-                            <td><span th:text="${#numbers.formatInteger(point.overpayAmount, 3, 'COMMA')}"></span></td>
-                            <td><span th:text="${#numbers.formatInteger(point.totalPoint, 3, 'COMMA')}"></span></td>
+                            <td><span th:text="${point.workCount != 0 ? point.workCount : 0}"></span></td>
+                            <td><span th:text="${point.workAmount != 0 ? #numbers.formatInteger(point.workAmount, 3, 'COMMA') : 0}"></span></td>
+                            <td><span th:text="${point.referralAmount != 0 ? #numbers.formatInteger(point.referralAmount, 3, 'COMMA') : 0}"></span></td>
+                            <td><span th:text="${point.attendAmount != 0 ? #numbers.formatInteger(point.attendAmount, 3, 'COMMA') : 0}"></span></td>
+                            <td><span th:text="${point.leaderAmount != 0 ? #numbers.formatInteger(point.leaderAmount, 3, 'COMMA') : 0}"></span></td>
+                            <td><span th:text="${point.overpayAmount != 0 ? #numbers.formatInteger(point.overpayAmount, 3, 'COMMA') : 0}"></span></td>
+                            <td><span th:text="${point.totalPoint != 0 ? #numbers.formatInteger(point.totalPoint, 3, 'COMMA') : 0}"></span></td>
+                            <!-- <span th:if="${leaderAmount != 0}" th:text="${leaderAmount != null ? #numbers.formatInteger(leaderAmount, 3, 'COMMA') : 0}">0</span> -->
+
                         </tr>
                     </th:block>
                 </tbody>

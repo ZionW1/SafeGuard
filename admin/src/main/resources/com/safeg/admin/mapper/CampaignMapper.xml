@@ -184,6 +184,25 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <if test="option.code == 3">
             tl.user_nm LIKE CONCAT('%', #{option.keyword}, '%')
         </if>
+        <if test="option.code == 4 and option.keyword == '00'">
+            (
+                SELECT COUNT(*)
+                FROM point_history ph
+                WHERE ph.campaign_id = c.campaign_id
+                    AND ph.is_deleted = 'N'
+                    AND ph.mission_date = c.event_period_end
+            ) = 0
+        </if>
+
+        <if test="option.code == 4 and option.keyword == '01'">
+            (
+                SELECT COUNT(*)
+                FROM point_history ph
+                WHERE ph.campaign_id = c.campaign_id
+                    AND ph.is_deleted = 'N'
+                    AND ph.mission_date = c.event_period_end
+            ) > 0
+        </if>
         and c.is_deleted = 'N'
         GROUP BY c.campaign_Id,
         c.place_addr,
@@ -260,6 +279,24 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <if test="option.code == 3">
             tl.user_nm LIKE CONCAT('%', #{option.keyword}, '%')
         </if>
+        <if test="option.code == 4 and option.keyword == '00'">
+            (
+                SELECT COUNT(*)
+                FROM point_history ph
+                WHERE ph.campaign_id = c.campaign_id
+                    AND ph.is_deleted = 'N'
+                    AND ph.mission_date = c.event_period_end
+            ) = 0
+        </if>
+        <if test="option.code == 4 and option.keyword == '01'">
+            (
+                SELECT COUNT(*)
+                FROM point_history ph
+                WHERE ph.campaign_id = c.campaign_id
+                    AND ph.is_deleted = 'N'
+                    AND ph.mission_date = c.event_period_end
+            ) > 0
+        </if>
         AND c.EVENT_PERIOD_STR like CONCAT(DATE_FORMAT(NOW(), '%Y-%m'), '%')
         and c.is_deleted = 'N'
         GROUP BY c.campaign_Id,
@@ -304,6 +341,26 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                 <when test="option.code == 3">
                     AND leader_code LIKE CONCAT('%', #{option.keyword}, '%')
                 </when>
+                <when test="option.code == 4">
+                    <if test="option.keyword == '00'">
+                    AND (
+                        SELECT COUNT(*)
+                        FROM point_history ph
+                        WHERE ph.campaign_id = c.campaign_id
+                            AND ph.is_deleted = 'N'
+                            AND ph.mission_date = c.event_period_end
+                    ) = 0
+                    </if>
+                    <if test="option.keyword == '01'">
+                    AND (
+                        SELECT COUNT(*)
+                        FROM point_history ph
+                        WHERE ph.campaign_id = c.campaign_id
+                            AND ph.is_deleted = 'N'
+                            AND ph.mission_date = c.event_period_end
+                    ) > 0
+                    </if>
+                </when>
             </choose>
         </if>
     </select>
@@ -330,6 +387,26 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                 </when>
                 <when test="option.code == 3">
                     AND leader_code LIKE CONCAT('%', #{option.keyword}, '%')
+                </when>
+                <when test="option.code == 4">
+                    <if test="option.keyword == '00'">
+                    AND (
+                        SELECT COUNT(*)
+                        FROM point_history ph
+                        WHERE ph.campaign_id = c.campaign_id
+                            AND ph.is_deleted = 'N'
+                            AND ph.mission_date = c.event_period_end
+                    ) = 0
+                    </if>
+                    <if test="option.keyword == '01'">
+                    AND (
+                        SELECT COUNT(*)
+                        FROM point_history ph
+                        WHERE ph.campaign_id = c.campaign_id
+                            AND ph.is_deleted = 'N'
+                            AND ph.mission_date = c.event_period_end
+                    ) > 0
+                    </if>
                 </when>
             </choose>
         </if>

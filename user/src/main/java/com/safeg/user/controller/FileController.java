@@ -52,10 +52,7 @@ public class FileController {
      * @throws Exception
      */
     @GetMapping("/img")
-    public ResponseEntity<byte[]> getFile(
-            @RequestParam(value = "id", required = false) String id,
-            @RequestParam(value = "fileName", required = false) String fileName) throws Exception {
-
+    public ResponseEntity<byte[]> getFile (@RequestParam(value = "id", required = false) String id,@RequestParam(value = "fileName", required = false) String fileName) throws Exception {
         String filePath = "";
         String uploadPath = CommonData.getUploadPath(); // 업로드 베이스 경로
 
@@ -91,13 +88,8 @@ public class FileController {
 
     @GetMapping("/selectProfile")
     public ResponseEntity<byte[]> selectProfile(@RequestParam("id") String id, @RequestParam("args") String args) throws Exception {
-        log.info("selectProfile id " + id);
-        log.info("args : " + args);
         FilesVO file ;
         if(args == null || args.equals("")) {
-            log.warn("Invalid args parameter for selectProfile: {}", args);
-            log.info("Invalid args parameter for selectProfile: {}", args);
-
             return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
         } else if(args.equals("2")) {
             file = fileService.getMypageImage(id, "identification");
@@ -105,7 +97,7 @@ public class FileController {
                 log.error("No profile image found for user id: {}", id);
                 return new ResponseEntity<>(HttpStatus.NOT_FOUND);
             } else {
-                log.info("Profile image found for user id: {}", id + " : identification");
+                log.warn("Profile image found for user id: {}", id + " : identification");
             }
         } else if(args.equals("3")) {
             file = fileService.getMypageImage(id, "certificate");
@@ -113,7 +105,7 @@ public class FileController {
                 log.error("No profile image found for user id: {}", id);
                 return new ResponseEntity<>(HttpStatus.NOT_FOUND);
             } else {
-                log.info("Profile image found for user id: {}", id + " : certificate");
+                log.warn("Profile image found for user id: {}", id + " : certificate");
             }
         }else {
             file = fileService.getMypageImage(id, "profile");
@@ -121,13 +113,12 @@ public class FileController {
                 log.error("No profile image found for user id: {}", id);
                 return new ResponseEntity<>(HttpStatus.NOT_FOUND);
             } else {
-                log.info("Profile image found for user id: {}", id + " : profile");
+                log.warn("Profile image found for user id: {}", id + " : profile");
             }
         }
-        // FilesVO file = fileService.getMypageImage(id, "profile");
 
         String filePath = file.getFilePath();
-        log.info("filePath : " + filePath);
+
         // 파일 객체 생성
         File f = new File(filePath);
         // 파일 데이터
@@ -135,7 +126,6 @@ public class FileController {
 
         // 컨텐츠 파일 지정
         // 확장자로 컨텐츠 타입 지정
-        // - 확장자 : .jpg, .png ...
         String ext = filePath.substring(filePath.lastIndexOf(".") + 1); // 확장자
         MediaType mediaType = MediaUtil.getMediaType(ext);
 
@@ -157,7 +147,7 @@ public class FileController {
 
         String filePath = file.getFilePath();
         String fileName = file.getSavedName();
-        // String fileName = file.getFileName();
+
         // 한글 파일명 인코딩
         fileName = URLEncoder.encode(fileName,"UTF-8");
 
@@ -166,8 +156,7 @@ public class FileController {
         // 파일데이터
         byte[] fileData = FileCopyUtils.copyToByteArray(f);
         // 파일 응답을 위한 헤더 설정
-        // ContentType : application/octet-stream
-        // Content-Disposition : attachment; filename="파일명.확장자"
+
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
         headers.setContentDispositionFormData("attachment", fileName);
@@ -180,8 +169,6 @@ public class FileController {
     @GetMapping("/file/{id}") // 엔드포인트 변경
     @ResponseBody
     public ResponseEntity<byte[]> downloadSingleFile(@PathVariable("id") Long id) throws Exception {
-        log.info("downloadSingleFile 호출 - fileId: {}", id);
-
         FilesVO fileInfo = fileService.select(String.valueOf(id)); // selectProfile 대신 select(Long id)를 사용하는 것을 가정
 
         if (fileInfo == null) {
@@ -215,7 +202,7 @@ public class FileController {
     }
 
     // 이 헬퍼 메서드는 기존과 동일하게 유지
-    private String getContentType(String fileName) {
+    public String getContentType(String fileName) throws Exception{
         String fileExtension = "";
         int i = fileName.lastIndexOf('.');
         if (i > 0) {
@@ -231,8 +218,7 @@ public class FileController {
 
     @PostMapping("/file/imgDownload") // 클라이언트에서 이 URL로 요청할 거야.
     @ResponseBody
-    public ResponseEntity<Resource> downloadCampaignFilesAsZip(@RequestBody CampaignVO requestData) { // ⭐ 단일 Long campaignId를 받음 ⭐
-        log.info("downloadCampaignFilesAsZip " + requestData.getCode());
+    public ResponseEntity<Resource> downloadCampaignFilesAsZip (@RequestBody CampaignVO requestData) {
         if (requestData.getCampaignId() == null || requestData.getCampaignId() <= 0) {
             log.warn("다운로드할 유효한 campaignId가 전달되지 않았습니다.");
             return ResponseEntity.badRequest().body(null);
@@ -248,13 +234,10 @@ public class FileController {
                 zipFileName = URLEncoder.encode(requestData.getCampaignTitle() + "_" + requestData.getCampaignId() + "_" + requestData.getApplyDate().replaceAll("-", "") + "_이수증_파일묶음.zip", StandardCharsets.UTF_8.toString()).replace("+", "%20");
             }
 
-            log.info("캠페인 {} ZIP 파일 다운로드 요청 처리 - 생성된 ZIP 파일: {}", requestData.getCampaignId(), zipFileResource.getFilename());
-
             return ResponseEntity.ok()
                     .contentType(MediaType.parseMediaType("application/zip"))
                     .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + zipFileName + "\"")
                     .body(zipFileResource);
-
         } catch (IOException e) {
             log.error("캠페인 {} ZIP 파일 생성 또는 읽기 중 오류 발생: {}", requestData.getCampaignId(), e.getMessage(), e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
@@ -267,9 +250,8 @@ public class FileController {
     @ResponseBody
     @DeleteMapping("/file/{id}")
     public String deleteFile(@PathVariable("id") String id) throws Exception{
-        log.info(":::::::::: FileController.deleteFile :::::::::: " + id);
         int result = fileService.delete(id);
-        log.info("=========================== result =========================" + result);
+
         // 파일 삭제 성공
         if(result > 0){
             return "SUCCESS";
@@ -299,13 +281,9 @@ public class FileController {
      */
     @GetMapping("/bannerFile")
     public ResponseEntity<byte[]> bannerFile(@RequestParam("id") String id) throws Exception{
-        log.info(":::::::::: FileController.thumbnail :::::::::: " + id);
         FilesVO file = fileService.bannerFile(id);
-        log.info("file :::::::::: " + file.toString());
-        log.info(file.getFilePath() + " :::::::::: filePath ");
-
         String filePath = file.getFilePath();
-        log.info(file.getFilePath() + " :::::::::: filePath ");
+
         // 파일 객체 생성
         File f = new File(filePath);
         // 파일 데이터
@@ -325,19 +303,14 @@ public class FileController {
 
     @GetMapping("/file/excelDownload/{id}/{applyDate}/{timeSegment}")
     public ResponseEntity<byte[]> downloadCampaignApplicationsExcel(@PathVariable("id") String campaignId, @PathVariable("applyDate") LocalDate applyDate, @PathVariable("timeSegment") String timeSegment) throws Exception {
-        log.info("downloadCampaignApplicationsExcel " + campaignId);
-
         // 1. DB에서 해당 캠페인의 모든 신청 정보 조회
-        // List<UserCampaignVO> applications = userCampaignApplyService.getAllApplicationsForCampaign(campaignId);
         List<UserCampaignVO> applications = fileService.excelFileInfo(campaignId, timeSegment, applyDate);
 
-        log.info("app : "+applications);
         if (applications.isEmpty()) {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND); // 신청 정보가 없으면 Not Found
         }
 
         // 2. 캠페인 이름 조회
-        // String campaignName = userCampaignService.getCampaignNameById(campaignId);
         String campaignName = applications.get(0).getCampaignTitle();
         String finalCampaignName = (campaignName != null) ? campaignName : "캠페인";
 
@@ -356,5 +329,4 @@ public class FileController {
 
         return new ResponseEntity<>(excelBytes, headers, HttpStatus.OK);
     }
-
 }

@@ -9,8 +9,7 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.stereotype.Service;
 import java.io.ByteArrayOutputStream;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter; // 날짜 포맷팅용
-
+import java.time.format.DateTimeFormatter;
 
 import java.io.File;
 import java.io.OutputStream;
@@ -59,9 +58,7 @@ public class FileServiceImpl implements FileService{
 
     @Override
     public FilesVO getMypageImage(String id, String targetType) throws Exception{
-        log.info("id : " + id + " targetType : " + targetType);
         FilesVO file = fileMapper.getMypageImage(id, targetType);
-        log.info("file : " + file);
         return file;
     }
 
@@ -84,35 +81,12 @@ public class FileServiceImpl implements FileService{
      */
     @Override
     public int delete(String id) throws Exception{
-
-
-        // 1. 파일 시스템의 파일 삭제
-        // FilesVO file = select(id);
-        // String filePath = file.getFilePath();
-
-        // File deleteFile = new File(filePath);
-        // // 파일 존재 여부 확인
-        // if(!deleteFile.exists()){
-        //     log.info("파일이 존재하지 않습니다.");
-        //     log.info("filePath : " + filePath);
-        //     return 0;
-        // }
-        // int result = 0;
-        // if(deleteFile.delete()){
-        //     log.info("[FS] 파일 삭제 성공");
-        //     // 2. DB 파일 정보 삭제
-        //     result = fileMapper.delete(id);
-        //     log.info("[DB] 파일 정보 삭제 성공");
-        // }
-
         int result = fileMapper.delete(id);
         return result;
     }
 
     @Override
     public boolean upload(FilesVO file) throws Exception{
-        log.info("file + " + file);
-
         // 파일 정보
         MultipartFile mf = file.getFile();
         String originalName = mf.getOriginalFilename();
@@ -120,12 +94,6 @@ public class FileServiceImpl implements FileService{
         String extension = originalName.substring(lastDotIndex + 1);
         long fileSize = mf.getSize();
         byte[] fileData = mf.getBytes();
-
-        log.info("원본 파일 명 : " + originalName);
-        log.info("파일 용량 : " + fileSize);
-        log.info("파일 데이터 : " + fileData);
-
-        // log.info("파일 업로드 경로 : " + uploadPath);
 
         // ⭐️ 파일 업로드
         // 1. 파일 데이터를 업로드 경로에 복사
@@ -148,7 +116,6 @@ public class FileServiceImpl implements FileService{
         file.setOriginalName(originalName);
         file.setSavedName(fileName);
 
-        log.info("insert 전 file + " + file);
         fileMapper.insert(file);
 
         return true;
@@ -162,6 +129,7 @@ public class FileServiceImpl implements FileService{
 
     @Override
     public int deleteByParent(FilesVO file) throws Exception {
+        // TODO Auto-generated method stub
         List<FilesVO> deleteFileList = fileMapper.listByParent(file);
 
         // 파일 시스템 파일 삭제
@@ -169,7 +137,6 @@ public class FileServiceImpl implements FileService{
             File deleteFile = new File(f.getFilePath());
             if(deleteFile.exists()){
                 deleteFile.delete();
-                // delete(f.getId());
             }
         }
         // 첨부된 파일 전체 한번에 삭제
@@ -186,32 +153,23 @@ public class FileServiceImpl implements FileService{
     }
 
     @Override
-    // ⭐⭐ 새로 추가되는 ZIP 파일 생성 메서드 ⭐⭐
     public Resource createZipFile(Long campaginId, String code, String applyDate) throws Exception {
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
-        log.info("넘어온 값 : " + code + ", " + campaginId);
         try (ZipOutputStream zos = new ZipOutputStream(baos)) {
-
-            Set<Long> processedFileIds = new HashSet<>(); // 이미 추가된 fileId를 추적하여 중복 방지
-
+            Set<Long> processedFileIds = new HashSet<>();
             // 해당 userNo에 연결된 모든 fileId 목록을 조회
             // 캠페인 번호로 유저 번호 조회
             List<Long> fileIdsForUser = fileMapper.userList(campaginId, applyDate); // 예시: 'PROFILE'
 
-            log.info("UserNo: {} 에 대해 조회된 fileIds: {}", campaginId, fileIdsForUser);
-
             for (Long fileId : fileIdsForUser) {
-                // ⭐ 중복 파일 ID가 여러 번 조회되어도 ZIP에 한 번만 추가하도록 방지 ⭐
                 if (!processedFileIds.add(fileId)) {
                     log.warn("File ID {} 는 이미 ZIP에 추가되었거나 중복 조회되었습니다. 건너뜝니다.", fileId);
                     continue; // 이미 처리했으면 건너뜀
                 }
                 FilesVO fileInfo ;
                 if("1".equals(code)){
-                    log.info("identification");
                     fileInfo = getMypageImage(String.valueOf(fileId), "identification"); // 단일 파일 정보 조회
                 } else {
-                    log.info("certificate");
                     fileInfo = getMypageImage(String.valueOf(fileId), "certificate"); // 단일 파일 정보 조회
                 }
 
@@ -237,17 +195,13 @@ public class FileServiceImpl implements FileService{
                 zos.closeEntry();
                 log.info("파일 '{}' (fileId: {}) ZIP에 추가 완료.", fileInfo.getOriginalName(), fileId);
             }
+        }
 
-        } // zos.close()는 try-with-resources에 의해 자동으로 호출됨
-
-        return new ByteArrayResource(baos.toByteArray()); // 생성된 ZIP 데이터를 Resource로 반환
+        return new ByteArrayResource(baos.toByteArray());
     }
 
     @Override
     public byte[] ApplicationExcel(List<UserCampaignVO> applications, String campaignName, LocalDate applyDate) throws Exception {
-        log.info("엑셀 파일 생성 요청: 캠페인명 - {}", campaignName);
-        log.info("applications - {}", applications);
-
         // 1. 새 워크북 생성 (.xlsx 형식)
         Workbook workbook = new XSSFWorkbook();
         Sheet sheet = workbook.createSheet("캠페인 신청 목록"); // 시트 이름 설정
@@ -255,9 +209,6 @@ public class FileServiceImpl implements FileService{
         // 2. 헤더 스타일 설정 (선택 사항이지만, 깔끔하게 보이도록)
         Font headerFont = workbook.createFont();
         headerFont.setBold(true);
-        // CellStyle headerCellStyle = workbook.createCellStyle();
-        // headerCellStyle.setFont(headerFont);
-        // headerCellStyle.setAlignment(HorizontalAlignment.CENTER); // 가운데 정렬
         Font dataFont = workbook.createFont();
         dataFont.setFontHeightInPoints((short) 10);
 
@@ -341,37 +292,10 @@ public class FileServiceImpl implements FileService{
             Cell cell7 = row.createCell(colNum++); cell7.setCellValue(app.getApplyDate() != null ? app.getApplyDate().toString() : ""); cell7.setCellStyle(dataCellStyle); // 신청일.
             Cell cell8 = row.createCell(colNum++); cell8.setCellValue(app.getAmount()); cell8.setCellStyle(dataCellStyle); // 오버페이.
             Cell cell9 = row.createCell(colNum++); cell9.setCellValue(app.getReasonInfo()); cell9.setCellStyle(dataCellStyle); // 오버페이사유.
-            // row.createCell(colNum++).setCellValue(rowNum - 1); // No.
-            // row.createCell(colNum++).setCellValue(campaignName); // 캠페인 이름
-            // row.createCell(colNum++).setCellValue(app.getUserId()); // 신청자 ID
-            // row.createCell(colNum++).setCellValue(app.getUserNm()); // 신청자명
-            // row.createCell(colNum++).setCellValue(app.getPhoneNum()); // 휴대폰번호
-
-            // // [핵심 변경 사항] 주민등록번호 복호화 처리
-            // String displayResidentNum = "";
-            // String encryptedResidentNum = app.getResidentNum();
-
-            // if (encryptedResidentNum != null && !encryptedResidentNum.trim().isEmpty()) {
-            //     try {
-            //         // EncryptionUtil을 사용하여 복호화 진행
-            //         displayResidentNum = EncryptionUtil.decrypt(encryptedResidentNum);
-            //     } catch (Exception e) {
-            //         // 복호화 도중 에러(예: 암호화 안 된 레거시 데이터 등) 발생 시 방어 코드
-            //         log.error("주민등록번호 복호화 중 에러 발생 (데이터 유실 방지) : {}", encryptedResidentNum, e);
-            //         displayResidentNum = "복호화 실패";
-            //     }
-            // }
-            // row.createCell(colNum++).setCellValue(displayResidentNum); // 복호화된 주민번호 주입
-
-            // row.createCell(colNum++).setCellValue(app.getStatusNm()); // 상태 출퇴근.
-            // row.createCell(colNum++).setCellValue(app.getApplyDate() != null ? app.getApplyDate().toString() : ""); // 신청일.
-            // row.createCell(colNum++).setCellValue(app.getAmount()); // 오버페이사유.
-            // row.createCell(colNum++).setCellValue(app.getReasonInfo()); // 오버페이사유.
         }
 
         // 5. 컬럼 너비 자동 조정 (선택 사항이지만 보기 좋게)
         for (int i = 0; i < headers.length; i++) {
-            // sheet.autoSizeColumn(i);
             sheet.autoSizeColumn(i);
             // autoSizeColumn은 글자 크기에 딱 맞추기 때문에 양옆이 체해 보입니다.
             // 현재 너비에 여유분(예: 글자 4~5개 크기인 1200~1500)을 더해 넓게 벌려줍니다.
@@ -400,9 +324,6 @@ public class FileServiceImpl implements FileService{
             // AES-128 또는 AES-256 표준 암호화 방식 선언
             EncryptionInfo info = new EncryptionInfo(EncryptionMode.agile);
             Encryptor enc = info.getEncryptor();
-
-            // 💡 여기에 원하는 비밀번호를 설정하세요 (예: "1234" 또는 캠페인 ID 등 조합)
-            // applyDate.toString().replaceAll("-","")
             enc.confirmPassword("6824");
 
             // 암호화된 파일 시스템에 데이터 쓰기
@@ -426,22 +347,17 @@ public class FileServiceImpl implements FileService{
 
         // 파일 정보
         if("1".equals(userVO.getType())){
-            log.info("getIdImage + " + userVO.getIdImage());
             file.setTargetType("identification");
         } else if("2".equals(userVO.getType())){
-            log.info("getCertImage + " + userVO.getCertImage());
             file.setTargetType("certificate");
         } else {
             log.warn("알 수 없는 파일 타입: {}. '1'은 신분증, '2'는 이수증입니다.", userVO.getType());
             return 0; // 잘못된 타입이므로 삭제하지 않고 종료
         }
 
-        log.info("delete file + " + file);
         int result = fileMapper.deleteImage(file);
         try {
-            if(result > 0){
-                log.info("파일 삭제 성공: targetId={}, targetType={}", file.getTargetId(), file.getTargetType());
-            } else {
+            if(result <= 0){
                 log.warn("삭제할 파일이 없습니다: targetId={}, targetType={}", file.getTargetId(), file.getTargetType());
             }
             return result;
@@ -465,18 +381,12 @@ public class FileServiceImpl implements FileService{
         long fileSize = mf.getSize();
         byte[] fileData = mf.getBytes();
 
-        log.info("원본 파일 명 : " + originalName);
-        log.info("파일 용량 : " + fileSize);
-        log.info("파일 데이터 : " + fileData);
-
         // [수정 1] 메서드 안에서 OS에 맞는 업로드 베이스 경로를 가져옵니다.
         String uploadPath = CommonData.getUploadPath();
-        log.info("파일 업로드 경로 : " + uploadPath);
 
         // [수정 2] 업로드할 폴더가 없으면 자동으로 생성하는 로직 추가
         File targetDir = new File(uploadPath);
         if (!targetDir.exists()) {
-            log.info("업로드 폴더가 존재하지 않아 새로 생성합니다: " + uploadPath);
             targetDir.mkdirs(); // 하위 디렉토리까지 한 번에 생성
         }
 
@@ -487,7 +397,6 @@ public class FileServiceImpl implements FileService{
 
         // FileCopyUtils.copy(파일데이터, 파일객체) -> 실제 파일 업로드 실행
         FileCopyUtils.copy(fileData, uploadFile);
-        log.info("파일 업로드 완료: " + uploadFile.getAbsolutePath());
 
         // 2. DB 등록을 위한 데이터 세팅
         file.setImage(fileName);
@@ -496,8 +405,6 @@ public class FileServiceImpl implements FileService{
         file.setFileExtension(extension);
         file.setOriginalName(originalName);
         file.setSavedName(fileName);
-
-        log.info("insert 전 file + " + file);
 
         // MyBatis를 통한 DB 인서트
         int result = fileMapper.insert(file);

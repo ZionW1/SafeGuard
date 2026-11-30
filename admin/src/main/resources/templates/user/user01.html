@@ -13,7 +13,6 @@
         <div class="main-content">
             <h1><a th:href="@{/user01}">유저 목록</a></h1>
             <form class="optionForm" th:action="@{/user01}" method="get" id="form">
-                <input type="hidden" id="savedKeyword" th:value="${option.keyword}">
                 <select class="search_keyword" id="searchCode" name="code" onchange="changeSearchInput()">
                     <option value="0" th:selected="${option.code==0}">전체</option>
                     <option value="1" th:selected="${option.code==1}">아이디</option>
@@ -118,8 +117,8 @@
 
             if (searchCode.value == "6") {
                 // 현재 검색 조건이 '경호타입'이면 select 박스로 강제 변경
-                changeSearchInput(); 
-                
+                changeSearchInput();
+
                 // 서버에서 받아온 상세 값(01, 02 등)을 다시 선택 상태로 만듦
                 // const keywordElement = document.getElementsByName('keyword');
                 // if (keywordElement) {
@@ -192,7 +191,7 @@
                     if (!confirm("정말로 포인트를 초기화하시겠습니까?")) return;
 
                     // 보낼 데이터 (예: userNo가 36인 경우)
-                    const userNo = 36; 
+                    const userNo = 36;
 
                     // fetch 요청 시작
                     fetch('/user/resetPoint', {
@@ -227,7 +226,7 @@
             // document.getElementById('globalCalcBtn').addEventListener('click', function() {
             //     // 1차 확인
             //     if (!confirm("시스템 내 모든 미정산 데이터를 일괄 정산하시겠습니까?")) return;
-                
+
             //     // 2차 확인 (실수 방지용)
             //     const safetyCheck = prompt("실행하시려면 '전체정산'이라고 입력해주세요.");
             //     if (safetyCheck !== "전체정산") {
@@ -247,7 +246,7 @@
             //     .then(data => {
             //         if (data.success) {
             //             alert(`총 ${data.processedCount}건의 정산이 완료되었습니다!`);
-            //             location.reload(); 
+            //             location.reload();
             //         } else {
             //             alert("에러 발생: " + data.message);
             //             btn.disabled = false;

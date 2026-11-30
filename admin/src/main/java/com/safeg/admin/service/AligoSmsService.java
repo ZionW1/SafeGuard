@@ -40,8 +40,6 @@ public class AligoSmsService {
     RestTemplate restTemplate = new RestTemplate();
 
     public boolean sendAuthSms(String phoneNumber, String authCode) throws JsonMappingException, JsonProcessingException {
-        log.info("AligoSmsService 전송 시도: {} , 코드: {}", phoneNumber, authCode);
-
         RestTemplate restTemplate = new RestTemplate();
 
         // 1. 반드시 MultiValueMap을 사용해야 하며, @Value로 받은 변수를 넣어야 합니다.
@@ -53,9 +51,6 @@ public class AligoSmsService {
         body.add("msg", "[SafeG] 인증번호는 [" + authCode + "] 입니다. 3분 이내에 입력해주세요.");
 
         // 🚨 테스트 완료 후 문자가 실제로 오게 하려면 이 줄을 주석 처리하거나 "N"으로 바꾸세요!
-        // body.add("testmode_yn", "Y");
-
-        // 2. 헤더 설정 (Form Data 형식)
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
 
@@ -65,7 +60,6 @@ public class AligoSmsService {
         try {
             // 4. 전송
             ResponseEntity<String> response = restTemplate.postForEntity(ALIGO_URL, request, String.class);
-            log.info("알리고 전체 응답: " + response.getBody());
 
             if (response.getStatusCode() == HttpStatus.OK) {
                 ObjectMapper objectMapper = new ObjectMapper();
@@ -84,8 +78,6 @@ public class AligoSmsService {
 
     public boolean sendSmsApply(String phoneNumber, String authCode) {
         // TODO Auto-generated method stub
-        log.info("AligoSmsService 전송 시도: {} , 코드: {}", phoneNumber, authCode);
-
         RestTemplate restTemplate = new RestTemplate();
 
         // 1. 반드시 MultiValueMap을 사용해야 하며, @Value로 받은 변수를 넣어야 합니다.
@@ -97,8 +89,6 @@ public class AligoSmsService {
         body.add("msg", "[SafeG] 인증번호는 [" + authCode + "] 입니다. 3분 이내에 입력해주세요.");
 
         // 🚨 테스트 완료 후 문자가 실제로 오게 하려면 이 줄을 주석 처리하거나 "N"으로 바꾸세요!
-        // body.add("testmode_yn", "Y");
-
         // 2. 헤더 설정 (Form Data 형식)
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
@@ -109,7 +99,6 @@ public class AligoSmsService {
         try {
             // 4. 전송
             ResponseEntity<String> response = restTemplate.postForEntity(ALIGO_URL, request, String.class);
-            log.info("알리고 전체 응답: " + response.getBody());
 
             if (response.getStatusCode() == HttpStatus.OK) {
                 ObjectMapper objectMapper = new ObjectMapper();
@@ -174,15 +163,9 @@ public class AligoSmsService {
             );
 
             Map<String, Object> body = response.getBody();
-            log.info("알림톡 발송 결과: {}", body);
 
             // 2. body가 null이 아닌지 체크 후 접근
             return body != null && "1".equals(String.valueOf(body.get("result_code")));
-
-            // ResponseEntity<Map> response = restTemplate.postForEntity(url, params, Map.class);
-            // Map<String, Object> body = response.getBody();
-            // log.info("알림톡 발송 결과: {}", body);
-            // return "1".equals(String.valueOf(body.get("result_code")));
         } catch (Exception e) {
             log.error("알림톡 전송 중 시스템 에러 발생", e);
             return false;
@@ -191,12 +174,10 @@ public class AligoSmsService {
 
 
     @Async("taskExecutor")
-    public CompletableFuture<Boolean> registrationAsync(
-            String receiver, String type, String eventName, int count, String appPeriod, String eventPeriod, String link1, String link2, String leaderPhone) {
-        System.out.println("registrationAsync");
+    public CompletableFuture<Boolean> registrationAsync(String receiver, String type, String eventName, int count, String appPeriod, String eventPeriod, String link1, String link2, String companyPh) throws Exception {
         try {
             // 실제 알림톡 발송 로직 호출
-            boolean result = registrationTalk(receiver, type, eventName, count, appPeriod, eventPeriod, link1, link2, leaderPhone);
+            boolean result = registrationTalk(receiver, type, eventName, count, appPeriod, eventPeriod, link1, link2, companyPh);
             return CompletableFuture.completedFuture(result);
         } catch (Exception e) {
             log.error("비동기 알림톡 전송 중 에러 발생: ", e);
@@ -204,9 +185,7 @@ public class AligoSmsService {
         }
     }
 
-    private boolean registrationTalk(String receiver, String type, String eventName, int count, String appPeriod, String eventPeriod, String link1, String link2, String leaderPhone) {
-        System.out.println("registrationTalk");
-        log.warn("registrationTalk sendAlimtalk : receiver : " + receiver + " type : " + type + " eventName : " + eventName + " appPeriod : " + appPeriod + " eventPeriod : " + eventPeriod + " link1 : " + link1 + " link2 : " + link2 + " leaderPhone : " + leaderPhone);
+    private boolean registrationTalk(String receiver, String type, String eventName, int count, String appPeriod, String eventPeriod, String link1, String link2, String companyPh) throws Exception {
         String url = "https://kakaoapi.aligo.in/akv10/alimtalk/send/";
         String buttonJson = "{\"button\": [{\"name\": \"채널 추가\", \"linkType\": \"AC\"}]}";
 
@@ -237,18 +216,16 @@ public class AligoSmsService {
 
         // 3. 메시지 생성
         String message = String.format(template,
-            type,          // [%s] 행사구분
-            eventName,     // %s 행사명 (제목)
-            eventName,     // %s 행사명 (본문)
-            count,         // %s 모집인원
-            appPeriod,     // %s 모집기간
-            eventPeriod,   // %s 행사기간
+            type,           // [%s] 행사구분
+            eventName,      // %s 행사명 (제목)
+            eventName,      // %s 행사명 (본문)
+            count,          // %s 모집인원
+            appPeriod,      // %s 모집기간
+            eventPeriod,    // %s 행사기간
             link1,          // %s 모집링크
             link2,          // %s 캠페인 신청 링크
-            sender     // %s 담당자연락처
+            companyPh       // %s 담당자연락처
         );
-
-        log.warn("apiKey : " + apiKey + " userId : " + userId + " sender : " + sender + " message : " + message);
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
@@ -263,18 +240,10 @@ public class AligoSmsService {
         params.add("subject_1", "모집 공고 등록 안내");
         params.add("message_1", message);
 
-        log.warn("Registration apiKey : " + apiKey + " userId : " + userId + " sender : " + sender + " message : " + message);
-        log.warn("Registration params : " + params.toString());
-
         HttpEntity<MultiValueMap<String, String>> request = new HttpEntity<>(params, headers);
 
         try {
-            // RestTemplate 등을 이용해 POST 요청 (이미 bean 등록되어 있다고 가정)
-            // ResponseEntity<Map> response = restTemplate.postForEntity(url, params, Map.class);
-            // String resultCode = String.valueOf(response.getBody().get("result_code"));
-
             ResponseEntity<String> response = restTemplate.postForEntity(url, request, String.class);
-            log.info("알리고 전체 응답: " + response.getBody());
 
             if (response.getStatusCode() == HttpStatus.OK) {
                 ObjectMapper objectMapper = new ObjectMapper();
@@ -294,12 +263,10 @@ public class AligoSmsService {
     }
 
     @Async("taskExecutor")
-    public CompletableFuture<Boolean> rosterCheckAsync(
-            String receiver, String type, String eventName, int count, String appPeriod, String eventPeriod, String link1, String link2, String companyPh) {
-        log.info("rosterCheckAsync");
+    public CompletableFuture<Boolean> rosterCheckAsync(String receiver, String type, String eventName, int count, String appPeriod, String eventPeriod, String link1, String link2, String laederPh) throws Exception{
         try {
             // 실제 알림톡 발송 로직 호출
-            boolean result = rosterChecktalk(receiver, type, eventName, count, appPeriod, eventPeriod, link1, link2, companyPh);
+            boolean result = rosterChecktalk(receiver, type, eventName, count, appPeriod, eventPeriod, link1, link2, laederPh);
             return CompletableFuture.completedFuture(result);
         } catch (Exception e) {
             log.error("비동기 알림톡 전송 중 에러 발생: ", e);
@@ -307,10 +274,8 @@ public class AligoSmsService {
         }
     }
 
-    private boolean rosterChecktalk(String receiver, String type, String eventName, int count, String appPeriod, String eventPeriod, String link1, String link2, String companyPh) {
-        log.info("rosterChecktalk sendAlimtalk : receiver : " + receiver + " type : " + type + " eventName : " + eventName + " appPeriod : " + appPeriod + " eventPeriod : " + eventPeriod + " link1 : " + link1 + " link2 : " + link2 + " companyPh : " + companyPh);
+    private boolean rosterChecktalk(String receiver, String type, String eventName, int count, String appPeriod, String eventPeriod, String link1, String link2, String laederPh) {
         String url = "https://kakaoapi.aligo.in/akv10/alimtalk/send/";
-
 
         // 예시: 템플릿을 통째로 복사해서 가져온 경우
         String template = "[%s] 운영 인솔자 지정 및 업무 안내\n" +
@@ -340,7 +305,7 @@ public class AligoSmsService {
         "[담당자 문의]\n" +
         "%s";
 
-        String message = String.format(template, type, eventName, count, eventPeriod, link1, link2, companyPh);
+        String message = String.format(template, type, eventName, count, eventPeriod, link1, link2, laederPh);
         // 예시: 템플릿을 통째로 복사해서 가져온 경우
         String buttonJson = "{\"button\": [{\"name\": \"채널 추가\", \"linkType\": \"AC\"}]}";
         HttpHeaders headers = new HttpHeaders();
@@ -365,11 +330,7 @@ public class AligoSmsService {
 
         try {
             // RestTemplate 등을 이용해 POST 요청 (이미 bean 등록되어 있다고 가정)
-            // ResponseEntity<Map> response = restTemplate.postForEntity(url, params, Map.class);
-            // String resultCode = String.valueOf(response.getBody().get("result_code"));
-
             ResponseEntity<String> response = restTemplate.postForEntity(url, request, String.class);
-            log.info("알리고 전체 응답: " + response.getBody());
 
             if (response.getStatusCode() == HttpStatus.OK) {
                 ObjectMapper objectMapper = new ObjectMapper();

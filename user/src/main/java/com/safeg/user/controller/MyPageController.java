@@ -62,23 +62,15 @@ public class MyPageController {
     @Autowired
     UserService userService;
 
-    @Autowired
-    private ObjectMapper objectMapper; // 2. 의존성 주입
-
     @GetMapping("/calendarPage")
     public String getUserPage(Model model, HttpServletRequest request) throws Exception {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String currentUserId = authentication.getName(); // 현재 로그인된 사용자의 ID
 
-        // ⭐ CustomUser로 캐스팅하여 id 값 가져오기 ⭐
-        if (authentication.getPrincipal() instanceof CustomUser) { // CustomUser 클래스로 확인
+        if (authentication.getPrincipal() instanceof CustomUser) {
             CustomUser customUser = (CustomUser) authentication.getPrincipal();
-            Long userIdFromDb = customUser.getId(); // ⭐ users 테이블의 실제 id 값을 가져왔다! ⭐
+            Long userIdFromDb = customUser.getId(); // 실제 id 값
             String username = customUser.getUsername(); // 로그인 아이디 (userId)
 
-            log.info(":::::::::: calendarPage 호출 ::::::::::");
-            log.info("현재 로그인된 사용자의 DB ID: " + userIdFromDb);
-            log.info("현재 로그인된 사용자의 username (로그인 ID): " + username);
             FilesVO file = fileService.getMypageImage(String.valueOf(userIdFromDb), "profile");
 
             model.addAttribute("currentURI", request.getRequestURI());
@@ -87,12 +79,9 @@ public class MyPageController {
             model.addAttribute("file", file); // 필요한 경우 username도 추가
 
         } else {
-            // 로그인이 되어 있지 않거나, 익명 사용자 등 CustomUser가 아닌 경우
-            model.addAttribute("userId", null); // 또는 다른 기본값 설정
-            model.addAttribute("username", authentication.getName()); // 익명 사용자는 "anonymousUser"
+            model.addAttribute("userId", null);
+            model.addAttribute("username", authentication.getName());
         }
-        // currentUserId를 이용해서 필요한 데이터 조회 및 모델에 추가
-        // ...
         return "user/user04";
     }
 
@@ -100,7 +89,6 @@ public class MyPageController {
     public String mypage(@AuthenticationPrincipal CustomUser authUser, HttpServletRequest request, Model model) throws Exception {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
-        log.info(":::::::::: 회원 마이 페이지 :::::::::: + " + authUser);
         if(authentication.getPrincipal() instanceof CustomUser){
             CustomUser customUser = (CustomUser) authentication.getPrincipal();
             Long userIdFromDb = customUser.getId(); // ⭐ users 테이블의 실제 id 값을 가져왔다! ⭐
@@ -111,11 +99,7 @@ public class MyPageController {
             FilesVO getCertificate = fileService.getMypageImage(String.valueOf(userIdFromDb), "certificate");
 
             UserVO userInfo = userService.select(username);
-            log.info("user.getId() : " + userInfo.getId());
-            log.info("user 유저 : " + userInfo);
-
             UserAddressVO getAddress = myPageService.getAddress(userInfo.getId());
-            log.info("getAddress() : " + getAddress);
 
             model.addAttribute("currentURI", request.getRequestURI());
             model.addAttribute("userId", userIdFromDb); // 뷰에서 DB ID를 사용할 수 있도록 모델에 추가
@@ -129,7 +113,7 @@ public class MyPageController {
         }else{
             return "redirect:/";
         }
-        log.info(authUser.getUserVo().toString());
+
         return "user/user03";
     }
 
@@ -137,7 +121,6 @@ public class MyPageController {
     public String changePasswordPage(HttpServletRequest request, Model model) throws Exception {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
-        log.info(":::::::::: changePasswordPage 호출 :::::::::: + ");
         if(authentication.getPrincipal() instanceof CustomUser){
             CustomUser customUser = (CustomUser) authentication.getPrincipal();
             Long userIdFromDb = customUser.getId(); // ⭐ users 테이블의 실제 id 값을 가져왔다! ⭐
@@ -162,11 +145,10 @@ public class MyPageController {
     @PostMapping("/changePassword")
     @ResponseBody // JSON 응답을 위해 사용
     public ResponseEntity<Map<String, Object>> changePassword(@RequestParam("currentPassword") String currentPassword, @RequestParam("newPassword") String newPassword) throws Exception {
-
         Map<String, Object> response = new HashMap<>();
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        Long userId = null; // 실제 UserVO나 CustomUserDetails에서 사용자 ID를 추출해야 함
-        // Long userIdFromDb = customUser.getId(); // ⭐ users 테이블의 실제 id 값을 가져왔다! ⭐
+        Long userId = null;
+
         if (authentication == null || !authentication.isAuthenticated()) {
             response.put("success", false);
             response.put("message", "로그인 상태가 아닙니다.");
@@ -175,19 +157,7 @@ public class MyPageController {
         if(authentication.getPrincipal() instanceof CustomUser){
             CustomUser customUser = (CustomUser) authentication.getPrincipal();
             userId = customUser.getId(); // ⭐ users 테이블의 실제 id 값을 가져왔다! ⭐
-            // String username = customUser.getUsername(); // 로그인 아이디 (userId)
-            log.info("userIdFromDb : " + userId);
         }
-        // 현재 로그인된 사용자의 ID를 가져옴 (UserDetailsService 구현에 따라 달라질 수 있음)
-        // UserDetails userDetails = (UserDetails) authentication.getPrincipal();
-        // String username = userDetails.getUsername(); // 또는 ID를 직접 가져올 수 있도록 설정
-
-        // 현재 예시에서는 편의상 UserDetails에서 id를 가져온다고 가정
-        // 실제로는 UserVO(혹은 CustomUserDetails)에서 id를 꺼내야 함
-        // 여기서는 임시로 사용자의 식별자를 어떻게든 가져온다고 가정.
-        // 예를 들어, 사용자 정보를 담은 CustomUserDetails에서 userId를 가져올 수 있음
-
-        log.info("changePassword userId : " + userId);
 
         if (userId == null) {
             response.put("success", false);
@@ -220,24 +190,14 @@ public class MyPageController {
 
     @PostMapping("/applyBodyguard")
     @ResponseBody
-    public Map<String, Object> applyBodyguard(@AuthenticationPrincipal CustomUser authUser, @ModelAttribute UserVO userVO, Model model) throws Exception{
+    public Map<String, Object> applyBodyguard (@AuthenticationPrincipal CustomUser authUser, @ModelAttribute UserVO userVO, Model model) throws Exception {
         Map<String, Object> response = new HashMap<>();
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         int result = 0;
 
-        // if ("Y".equals(userVO.getPrivAgree())) {
-        //     userVO.setPrivAgree("Y");
-        // } else {
-        //     userVO.setPrivAgree("N"); // 체크박스가 해제되어 null로 넘어왔을 때 방어 코드
-        //     response.put("error", false);
-        //     response.put("message", "사용자 변경 중 오류가 발생했습니다");
-        //     return response;
-        // }
-
         if(authentication.getPrincipal() instanceof CustomUser){
             CustomUser customUser = (CustomUser) authentication.getPrincipal();
             Long userIdFromDb = customUser.getId(); // ⭐ users 테이블의 실제 id 값을 가져왔다! ⭐
-            String username = customUser.getUsername(); // 로그인 아이디 (userId)
 
             try {
                 result = myPageService.applyBodyguard(userIdFromDb, userVO.getGuardType());
@@ -263,67 +223,13 @@ public class MyPageController {
         return response;
     }
 
-    // // FullCalendar는 보통 start, end 파라미터를 넘겨줘 (보여지는 달력 기간)
-    // @GetMapping("/calendar")
-    // @ResponseBody // 이 메서드만 데이터를 반환하게 함
-    // public List<CalendarEventVO> getCalendarEvents(
-    //         // FullCalendar는 보통 LocalDateTime 형식의 문자열을 보내므로 LocalDateTime으로 받으면 편리해
-    //         @RequestParam("start") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime start, // <-- 여기에 추가
-    //         @RequestParam("end") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime end,
-    //         Principal principal) throws Exception { // ⭐ 이렇게 Principal 객체를 받아서 userId를 가져올 수 있어
-    //     log.info(":::::::::: getCalendarEvents 호출 :::::::::: + ");
-
-    //     String userId = principal.getName();
-    //     log.info("현재 로그인한 사용자 ID: " + userId);
-    //     log.info(userId + "님의 " + start + " 부터 " + end + " 까지의 캘린더 이벤트를 조회합니다.");
-    //     log.info(":::::::::: getCalendarEvents 호출 - userId: {}, start: {}, end: {} ::::::::::", userId, start, end);
-    //     // 실제로는 로그인된 사용자 정보를 기반으로 DB에서 날짜를 가져와야 해
-    //     // 지금은 예시니까 임시 데이터로 보여줄게.
-    //     // 마이클의 서비스에서 DB에서 "신청 날짜"와 "신청 완료 날짜"를 가져오는 로직이 필요해.
-
-    //     List<LocalDate> appliedDates = myPageService.getAppliedDatesForUser(userId, start, end);
-    //     List<LocalDate> completedDates = myPageService.getCompletedDatesForUser(userId, start, end);
-
-    //     log.info("신청 날짜: " + appliedDates);
-    //     log.info("완료 날짜: " + completedDates);
-    //     // DB에서 가져온 신청 날짜 (예시)
-    //     List<CalendarEventVO> events = Stream.concat(
-    //         appliedDates.stream()
-    //                     // 각 신청 날짜를 CalendarEventVO로 변환
-    //                     .map(date -> new CalendarEventVO(
-    //                         date.toString(), // ⭐ start: 해당 날짜를 문자열로
-    //                         date.plusDays(1).toString(), // ⭐ end: 해당 날짜의 다음 날을 문자열로
-    //                         "APPLIED",       // 이벤트 제목 (원하는 대로 지정)
-    //                         "신청",    // ⭐ 모든 신청 이벤트에 적용할 색상 (예: 파란색)
-    //                         "#629eeb"     // 상태
-    //                     )),
-    //         completedDates.stream()
-    //                     // 각 완료 날짜를 CalendarEventVO로 변환
-    //                     .map(date -> new CalendarEventVO(
-    //                         date.toString(), // ⭐ start: 해당 날짜를 문자열로
-    //                         date.plusDays(1).toString(), // ⭐ end: 해당 날짜의 다음 날을 문자열로
-    //                         "COMPLETED",       // 이벤트 제목
-    //                         "완료",    // ⭐ 모든 완료 이벤트에 적용할 색상 (예: 초록색)
-    //                         "#28a745"   // 상태
-    //                     ))
-    //     ).collect(Collectors.toList());
-
-    //     return events;
-    // }
-
     @GetMapping("/calendar")
     @ResponseBody // 이 메서드만 데이터를 반환하게 함
     public List<CalendarEventVO> getCalendarEvents(
-            // FullCalendar는 보통 LocalDateTime 형식의 문자열을 보내므로 LocalDateTime으로 받으면 편리해
-            @RequestParam("start") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime start, // <-- 여기에 추가
-            @RequestParam("end") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime end,
-            Principal principal,
-            @AuthenticationPrincipal CustomUser authUser) throws Exception { // ⭐ 이렇게 Principal 객체를 받아서 userId를 가져올 수 있어
-        log.info(":::::::::: getCalendarEvents 호출 :::::::::: + ");
-
+            @RequestParam("start") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime start, @RequestParam("end") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime end,
+            Principal principal, @AuthenticationPrincipal CustomUser authUser) throws Exception {
         String userId = principal.getName();
         String userNo = "";
-        log.info("현재 로그인한 사용자 ID: " + userId);
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
@@ -332,17 +238,9 @@ public class MyPageController {
             Long userIdFromDb = customUser.getId(); // ⭐ users 테이블의 실제 id 값을 가져왔다! ⭐
             userNo = String.valueOf(userIdFromDb);
         }
-        log.info("현재 로그인한 사용자 No: " + userNo);
-
-        log.info(userId + "님의 " + start + " 부터 " + end + " 까지의 캘린더 이벤트를 조회합니다.");
-        log.info(":::::::::: getCalendarEvents 호출 - userId: {}, start: {}, end: {} ::::::::::", userId, start, end);
-        // 실제로는 로그인된 사용자 정보를 기반으로 DB에서 날짜를 가져와야 해
-        // 지금은 예시니까 임시 데이터로 보여줄게.
-        // 마이클의 서비스에서 DB에서 "신청 날짜"와 "신청 완료 날짜"를 가져오는 로직이 필요해.
 
         List<CalendarEventVO> getEventStatus = myPageService.getCompletedDatesForUser(userNo, start, end);
 
-        log.info("getEventStatus : " + getEventStatus);
         // DB에서 가져온 신청 날짜 (예시)
         List<CalendarEventVO> events = ((Collection<CalendarEventVO>) getEventStatus).stream()
         .map(eventVO -> {
@@ -392,103 +290,24 @@ public class MyPageController {
                     break;
             }
             eventVO.setTitle(displayTitle);
-            log.info("dispalyTitle : " + displayTitle);
-            // ⭐ 기존 eventVO의 필드를 활용하여 새로운 CalendarEventVO를 생성 (또는 기존 객체를 수정) ⭐
-            // 만약 CalendarEventVO가 불변 객체(Immutable)가 아니라면,
-            // eventVO.setSomething(value)로 직접 필드를 설정해도 됨.
             // 여기서는 새로운 객체를 생성하는 방식 (더 안전함)으로 가정
-            return new CalendarEventVO(
-                eventVO.getTitle(), // 기존 title (DB에서 가져온 내부용 제목)
-                applyDate, // 매퍼에서 가져온 start 값 사용 (String으로 가정)
-                applyDate,   // 매퍼에서 가져온 end 값 사용 (String으로 가정)
-                // displayTitle,       // 새롭게 설정한 displayTitle
-                color,              // 새롭게 설정한 color
-                eventVO.getStatus(), // 매퍼에서 가져온 status 값 그대로 사용
-                eventVO.getApplyDate() // 매퍼에서 가져온 status 값 그대로 사용
-            );
-            // 만약 CalendarEventVO 생성자가 (start, end, displayTitle, color, status) 형식이라면:
-            // return new CalendarEventVO(eventVO.getStart(), eventVO.getEnd(), displayTitle, color, eventVO.getStatus());
+            return new CalendarEventVO(eventVO.getTitle(), applyDate, applyDate, color, eventVO.getStatus(), eventVO.getApplyDate());
+        }).collect(Collectors.toList());
 
-        })
-
-        .collect(Collectors.toList());
-
-        log.info("events : " + events);
         return events;
     }
 
     @PostMapping("/updateInfo")
     @ResponseBody
-    // public String updateInfo(@AuthenticationPrincipal CustomUser authUser, UserVO userVO, BindingResult bindingResult, Model model) throws Exception{
     public Map<String, Object> updateInfo(@AuthenticationPrincipal CustomUser authUser, UserVO userVO, BindingResult bindingResult, Model model) throws Exception{
-
-        // log.info(":::::::::: 회원 마이 페이지 :::::::::: + " + authUser.getUserVo().getUserId());
-        // log.info(":::::::::: 회원 마이 페이지 :::::::::: + " + userVO);
-        // log.info(":::::::::: userVO.getFullAddress() :::::::::: + " + userVO.getFullAddress());
-        // if (bindingResult.hasErrors()) {
-        //     return "/join";
-        // }
-        // int result = 0;
-        // if(authUser != null){
-        //     // result = userService.mypageUpdate(userVo);
-        //     result = myPageService.updateInfo(userVO);
-        // }
-        // log.info(":::::::::: 회원 마이 페이지 완료 :::::::::: + " + result);
-
-        // // Users mypageSelect = userService.mypageSelect(authUser.getUser().getId());
-
-        // return "redirect:/mypage/infoUpdate";
-
-        // CustomUser customUser = (CustomUser) authentication.getPrincipal();
-        // Long userIdFromDb = customUser.getId(); // ⭐ 이 값이 실제 PK (id)
-
-        // // [중요!] 넘어온 객체에 현재 로그인한 사람의 ID를 세팅합니다.
-        // userVO.setId(userIdFromDb);
-
-        // // 만약 userId(아이디 문자열)도 필요하다면 세팅
-        // userVO.setUserId(customUser.getUsername());
-
-        // try {
-        //     // 이제 userVO 안에는 수정할 데이터와 'id=48' 같은 기준값이 모두 들어있습니다.
-        //     result = myPageService.updateInfo(userVO);
-
-        //     if(result > 0) {
-        //         response.put("success", true);
-        //         response.put("message", "사용자의 정보가 성공적으로 변경되었습니다.");
-        //     } else {
-        //         // 쿼리는 실행됐으나 수정된 행이 0개인 경우
-        //         response.put("success", false);
-        //         response.put("message", "수정된 정보가 없습니다. ID를 확인해주세요.");
-        //     }
-
-
-        log.info(":::::::::: 회원 마이 페이지 :::::::::: + " + authUser.getUserVo().getUserId());
-        log.info(":::::::::: 회원 마이 페이지 :::::::::: + " + userVO);
-        log.info(":::::::::: userVO.getFullAddress() :::::::::: + " + userVO.getFullAddress());
         Map<String, Object> response = new HashMap<>();
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         int result = 0;
 
         if(authentication.getPrincipal() instanceof CustomUser){
-
-
             CustomUser customUser = (CustomUser) authentication.getPrincipal();
             Long userIdFromDb = customUser.getId(); // ⭐ users 테이블의 실제 id 값을 가져왔다! ⭐
             String username = customUser.getUsername(); // 로그인 아이디 (userId)
-            log.info("userIdFromDb : " + userIdFromDb);
-            log.info("username : " + username);
-            // result = myPageService.applyBodyguard(userVo);
-
-            // boolean phoneDuplicate = userService.phoneDuplicate(userVO.getPhoneNum(), customUser.getUsername());
-            // if (phoneDuplicate) {
-            //     log.info("휴대폰 같단다.");
-            //     Map<String, Object> response1 = Map.of(
-            //         "success", false,
-            //         "message", "이미 가입된 휴대폰 번호입니다."
-            //     );
-
-            //     return response1;
-            // }
 
             userVO.setId(userIdFromDb);
 
@@ -499,11 +318,8 @@ public class MyPageController {
                 result = myPageService.updateInfo(userVO);
 
                 if (result > 0) {
-                    // [여기에 추가!] 세션 정보 갱신 로직 시작
                     Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 
-                    // customUser는 이미 위에서 선언하셨으므로 그대로 사용합니다.
-                    // 주의: userVO에 담긴 최신 내용을 customUser 내부의 Vo에도 반영해줘야 합니다.
                     customUser.getUserVo().setPhoneNum(userVO.getPhoneNum());
                     customUser.getUserVo().setBankNm(userVO.getBankNm());
                     customUser.getUserVo().setAccountNumber(userVO.getAccountNumber());
@@ -520,7 +336,6 @@ public class MyPageController {
 
                     // 세션 매니저에 새로운 인증 정보 덮어쓰기
                     SecurityContextHolder.getContext().setAuthentication(newAuth);
-                    // [갱신 로직 끝]
 
                     response.put("success", true);
                     response.put("message", "사용자의 정보가 성공적으로 변경되었습니다.");
@@ -537,10 +352,6 @@ public class MyPageController {
             }
         }
 
-        log.info(":::::::::: 회원 프로필 업데이트 완료 :::::::::: + " + result);
-
-        // Users mypageSelect = userService.mypageSelect(authUser.getUser().getId());
-
         return response;
     }
 
@@ -551,12 +362,10 @@ public class MyPageController {
             try {
                 // 보내주신 EncryptionUtil의 encrypt 메서드 호출
                 String encryptedData = EncryptionUtil.encrypt(userVO.getResidentNum());
-                log.info("::::: 주민등록번호 암호화 성공 ::::: " + encryptedData);
 
                 // 암호화된 텍스트(Base64 형태)를 다시 VO에 저장
                 userVO.setResidentNum(encryptedData);
 
-                log.info("::::: 주민등록번호 암호화 성공 :::::");
             } catch (Exception e) {
                 log.error("::::: 주민등록번호 암호화 중 오류 발생 :::::", e);
                 return "주민등록번호 암호화 중 오류 발생";
@@ -565,48 +374,23 @@ public class MyPageController {
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         CustomUser customUser = (CustomUser) authentication.getPrincipal();
-        Long userIdFromDb = customUser.getId(); // ⭐ users 테이블의 실제 id 값을 가져왔다! ⭐
+        Long userIdFromDb = customUser.getId();
 
         int result = myPageService.updateUserInfo(userIdFromDb, userVO);
 
         if(result > 0) {
-            log.info(":::::::::: 회원 프로필 업데이트 완료 :::::::::: + " + result);
             myPageService.uploadImage(userVO);
         } else {
-            log.info(":::::::::: 회원 프로필 업데이트 실패 :::::::::: + " + result);
             return "회원 프로필 업데이트 실패";
         }
-
-        // if (!userVO.isPasswordConfirmed()) {
-        //     log.info("비밀번호 불일치 (평문 비교) + " + userVO.isPasswordConfirmed());
-        //     bindingResult.rejectValue("passwordConfirm", "password.mismatch", "비밀번호가 일치하지 않습니다.");
-        // }
-
-        // if (bindingResult.hasErrors()) {
-        //     return "/join";
-        // }
-        // int result = 0;
-        // if(authUser != null){
-        //     // result = userService.mypageUpdate(userVo);
-        //     result = myPageService.updateInfo(userVO);
-        // }
-        // log.info(":::::::::: 회원 마이 페이지 완료 :::::::::: + " + result);
-
-        // Users mypageSelect = userService.mypageSelect(authUser.getUser().getId());
 
         return "redirect:/mypage/infoUpdate";
     }
 
     @PostMapping("/markDeleted/{id}") // 👈 POST 메서드로 변경하고 URL 의미도 변경
     @ResponseBody
-    public ResponseEntity<String> markFileAsDeleted(@PathVariable("id") String id) throws Exception { // 메서드 이름도 변경하는 게 좋아
-        log.info("=========================== markFileAsDeleted =========================" + id);
-
-        // 여기 fileService.delete(id)는 이제 물리적 삭제가 아니라 'is_deleted = Y'로 업데이트하는 로직이어야 해!
-        // 예를 들어: int result = fileService.markAsDeleted(id);
-        int result = fileService.delete(id); // 현재 fileService.delete()가 이미 is_deleted를 변경한다고 가정
-
-        log.info("=========================== result =========================" + result);
+    public ResponseEntity<String> markFileAsDeleted(@PathVariable("id") String id) throws Exception {
+        int result = fileService.delete(id);
 
         // 파일 상태 변경 성공
         if (result > 0) {
@@ -627,9 +411,6 @@ public class MyPageController {
 
             FilesVO file = fileService.getMypageImage(String.valueOf(id), "profile");
 
-            log.info("pointList : id : " + id);
-            log.info("pointList : username : " + username);
-
             model.addAttribute("userId", id);
             model.addAttribute("username", username);
             model.addAttribute("file", file);
@@ -637,8 +418,6 @@ public class MyPageController {
             List<UserCampaignVO> campaignIds = myPageService.campaignId(id);
             List<UserCampaignVO> pointList = myPageService.pointList(id);
             List<UserCampaignVO> referrerPayList = myPageService.referrerPayList(id);
-
-            log.info("campaignIds: " + campaignIds);
 
             int workPoint = 0;
             if (pointList != null && !pointList.isEmpty()) {
@@ -655,48 +434,33 @@ public class MyPageController {
                 }
             }
 
-            log.info("workPoint: " + workPoint);
-            log.info("referrerPoint: " + referrerPoint);
-
             List<UserCampaignVO> leaderPayList = null;
             String authCd = null;
             int leaderPoint = 0;
 
             if ((campaignIds != null && !campaignIds.isEmpty())&& "03".equals(campaignIds.get(0).getAuthCd())){
                 authCd = campaignIds.get(0).getAuthCd();
-                log.info("authCd: " + authCd);
-
                 if ("03".equals(authCd)) {
-                    log.info("campaignIds size: " + campaignIds.size());
                     leaderPayList = myPageService.leaderPayList(id, campaignIds);
                     if (leaderPayList != null && !leaderPayList.isEmpty()) {
                         for (UserCampaignVO leaderPay : leaderPayList) {
                             leaderPoint += leaderPay.getLeaderPoint();
                         }
                         leaderPayList.get(0).setTotalPoint(leaderPoint);
-                        log.info("leaderPayList :  " + leaderPayList);
                         model.addAttribute("leaderPayList", leaderPayList);
                     } else {
                         model.addAttribute("leaderPayList", leaderPayList != null ? leaderPayList : Collections.emptyList());
                     }
                 }
             }
-            // aosqkf12!!
-            log.info("leaderPoint: " + leaderPoint);
 
             int pointFull = myPageService.pointFull(id);
             int totalPoint = workPoint + referrerPoint + leaderPoint;
-
-            log.info("authCd: " + authCd);
-
-            log.info("totalPoint: " + totalPoint);
             LocalDate today = LocalDate.now();
 
             String todayStr = today.format(DateTimeFormatter.ofPattern("yyyy-MM"));
-            log.info("todayStr: " + todayStr);
 
             model.addAttribute("today", todayStr);
-
             model.addAttribute("pointList", pointList != null ? pointList : Collections.emptyList());
             model.addAttribute("authCd", authCd);
             model.addAttribute("referrerPayList", referrerPayList != null ? referrerPayList : Collections.emptyList());
@@ -704,11 +468,6 @@ public class MyPageController {
             model.addAttribute("pointFull", pointFull);
             model.addAttribute("totalPoint", totalPoint);
             model.addAttribute("currentURI", request.getRequestURI());
-
-
-            // model.addAttribute("leaderPayList", leaderPayList != null ? leaderPayList : Collections.emptyList());
-            // model.addAttribute("pointList", pointList != null ? pointList : Collections.emptyList());
-
         }
         return "mypage/point";
     }
@@ -721,8 +480,6 @@ public class MyPageController {
         Long userNo = authUser.getId();
         String username = authUser.getUsername();
 
-        log.info("pointList : userNo : " + userNo);
-        log.info("pointList : username : " + username);
         // 프로필 이미지 및 기본 정보 설정
         FilesVO file = fileService.getMypageImage(String.valueOf(userNo), "profile");
         model.addAttribute("userId", userNo);
@@ -739,7 +496,7 @@ public class MyPageController {
         List<PointHistoryVO> attendList = myPageService.attendList(userNo, targetMonth);
         List<PointHistoryVO> workList = myPageService.workList(userNo, targetMonth);
         List<PointHistoryVO> overPayList = myPageService.overPayList(userNo, targetMonth);
-        log.info("workList : " + workList);
+
         // 금액 문자열을 안전하게 정수로 변환 (null이면 0)
         int rAmt = parseAmount(myPageService.referrerAmount(userNo, targetMonth));
         int aAmt = parseAmount(myPageService.attendAmount(userNo, targetMonth));
@@ -754,10 +511,8 @@ public class MyPageController {
 
             if ("03".equals(userAuth)) {
                 List<PointHistoryVO> leaderList = myPageService.leaderList(userNo, targetMonth);
-                // lAmt = parseAmount(myPageService.leaderAmount(userNo, targetMonth));
 
                 lAmt = leaderList.stream().mapToInt(PointHistoryVO::getAmount).sum();
-                log.info("totalAmount : " + lAmt);
 
                 model.addAttribute("leaderList", leaderList != null ? leaderList : Collections.emptyList());
                 model.addAttribute("leaderAmount", lAmt);
@@ -797,13 +552,10 @@ public class MyPageController {
     @PostMapping("/deleteImage")
     @ResponseBody
     public ResponseEntity<String> deleteImage(@AuthenticationPrincipal CustomUser authUser, UserVO userVO) throws Exception {
-        log.info("deleteImage : userVO : " + userVO);
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication != null && authentication.isAuthenticated() && authentication.getPrincipal() instanceof CustomUser) {
             CustomUser customUser = (CustomUser) authentication.getPrincipal();
-            // String.valueOf(customUser.getId()); // DB의 실제 ID를 문자열로 반환
-            userVO.setId(customUser.getId()); // userVO의 id를 null로 설정하여 삭제할 파일의 ID로 사용
-            log.info("deleteImage : userVO : " + userVO);
+            userVO.setId(customUser.getId());
             int result = fileService.deleteImage(userVO);
             if (result > 0) {
                 return ResponseEntity.ok("SUCCESS");
@@ -817,13 +569,11 @@ public class MyPageController {
 
     @GetMapping("/guardApply")
     public String guardApply(@AuthenticationPrincipal CustomUser authUser, HttpServletRequest request, Model model) throws Exception {
-        log.info("guardApply : guardApply : " + authUser.getUserVo());
-        // Long userIdFromDb = customUser.getId(); // ⭐ users 테이블의 실제 id 값을 가져왔다! ⭐
-        Long userIdFromDb = authUser.getUserVo().getId(); // ⭐ users 테이블의 실제 id 값을 가져왔다! ⭐
-        String username = authUser.getUserVo().getUserId(); // 로그인 아이디 (userId)
-
+        Long userIdFromDb = authUser.getUserVo().getId();
+        String username = authUser.getUserVo().getUserId();
         UserVO userInfo = userService.select(username);
         String residentNum = userInfo.getResidentNum();
+
         if(residentNum == null){
             log.info("주민등록번호가 null입니다.");
         } else {
@@ -835,7 +585,6 @@ public class MyPageController {
                 return "mypage/guardApply"; // 또는 다른 적절한 뷰로 리다이렉트
             } else {
                 log.info("주민등록번호 13자리 확인 완료");
-
                 // 3. 마스킹 처리 (예: 990101-1****** 형태로 변환)
                 // 앞 6자리 + "-" + 성별자리(1자리) + 뒷자리 6자리를 '*'로 마스킹
                 String maskedNum = cleanNum.substring(0, 6) + "-" + cleanNum.substring(6, 7) + "******";
@@ -862,11 +611,9 @@ public class MyPageController {
 
     @GetMapping("/mypageMenu")
     public String mypageMenu(@AuthenticationPrincipal CustomUser authUser, HttpServletRequest request, Model model) throws Exception {
-        log.info("withdrawal : withdrawal : " + authUser.getUserVo());
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();        // Long userIdFromDb = customUser.getId(); // ⭐ users 테이블의 실제 id 값을 가져왔다! ⭐
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication.getPrincipal() instanceof CustomUser){
             CustomUser customUser = (CustomUser) authentication.getPrincipal();
-            log.info("user.guardType : " + customUser);
             Long userIdFromDb = customUser.getId();
             String username = customUser.getUsername(); // 로그인 아이디 (userId)
             UserVO user = authUser.getUserVo();
@@ -883,5 +630,4 @@ public class MyPageController {
         }
         return "mypage/mypageMenu";
     }
-
 }

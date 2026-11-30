@@ -2,7 +2,6 @@ package com.safeg.user.service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -64,6 +63,7 @@ public class MyPageServiceImpl implements MyPageService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateInfo(UserVO userVo) throws Exception {
+        // TODO Auto-generated method stub
         // 1. 휴대폰 중복 체크 (나를 제외한 타인 중복 확인)
         String hashedPhone = EncryptionUtil.hash(userVo.getPhoneNum());
 
@@ -84,12 +84,10 @@ public class MyPageServiceImpl implements MyPageService {
             if (existingAddress != null) {
                 // [중요] 기존 주소를 'Y'로 마킹 (작성하신 updateAddress 호출)
                 myPageMapper.updateAddress(userVo);
-                log.info("기존 주소 삭제(Soft Delete) 완료");
             }
 
             // 항상 새로운 주소를 Insert (이력을 남기기 위해)
             myPageMapper.insertAddress(userVo);
-            log.info("새로운 주소 데이터 삽입 완료");
         }
 
         return result;
@@ -98,7 +96,6 @@ public class MyPageServiceImpl implements MyPageService {
     @Override
     public boolean uploadImage(UserVO userVo) throws Exception {
         // TODO Auto-generated method stub
-
         MultipartFile getCertImage = userVo.getCertImage();
         MultipartFile getIdImage = userVo.getIdImage();
 
@@ -111,14 +108,6 @@ public class MyPageServiceImpl implements MyPageService {
         FilesVO uploadFileId = new FilesVO();
 
         if(getCertImage != null){
-
-            // Files uploadFile = new Files();
-            // uploadFile.setFile(file);
-            // uploadFile.setParentTable("campaign");
-            // uploadFile.setParentNo(campaignsVO.getId());
-            // uploadFile.setType("main");
-            // fileService.upload(uploadFile);
-
             uploadFileCert.setFile(getCertImage);
             uploadFileCert.setFileSize(getCertImage.getSize());
             uploadFileCert.setFileType("user_File");
@@ -126,10 +115,8 @@ public class MyPageServiceImpl implements MyPageService {
             uploadFileCert.setTargetId(userVo.getId());
             uploadFileCert.setUserId(userVo.getUserId());
             uploadFileCert.setMimeType("");
-            log.info("등록 처리 uploadFile : " + uploadFileCert);
 
             result = fileService.upload(uploadFileCert);
-
         }
 
         if(getIdImage != null){
@@ -140,7 +127,6 @@ public class MyPageServiceImpl implements MyPageService {
             uploadFileId.setTargetId(userVo.getId());
             uploadFileId.setUserId(userVo.getUserId());
             uploadFileId.setMimeType("");
-            log.info("등록 처리 uploadFile : " + uploadFileId);
 
             result = fileService.upload(uploadFileId);
         }
@@ -167,9 +153,7 @@ public class MyPageServiceImpl implements MyPageService {
     @Override
     public List<UserCampaignVO> leaderPayList(Long id, List<UserCampaignVO> campaignIds) throws Exception {
         // TODO Auto-generated method stub
-        List<Long> campaignIdList = campaignIds.stream()
-        .map(UserCampaignVO::getCampaignId)
-        .collect(Collectors.toList());
+        List<Long> campaignIdList = campaignIds.stream().map(UserCampaignVO::getCampaignId).collect(Collectors.toList());
 
         LocalDate targetDate = LocalDate.now();  // 오늘 날짜
         LocalDate startDate = targetDate.withDayOfMonth(1);  // 이번 달 1일
@@ -177,27 +161,17 @@ public class MyPageServiceImpl implements MyPageService {
 
         Map<String, Object> params = new HashMap<>();
         params.put("id", id);  // 사용자 또는 조건용 id
-        params.put("campaignIds", campaignIdList);  // List<Long> 타입 캠페인 아이디 목록
-        params.put("startDate", startDate.toString()); // "yyyy-MM-dd" 문자열
+        params.put("campaignIds", campaignIdList);
+        params.put("startDate", startDate.toString());
         params.put("endDate", endDate.toString());
 
-        log.info("leaderPayList params : " + params);
-
-
-        // List<PointHistoryVO> leaderPayList = myPageMapper.leaderPayList(id);
         List<UserCampaignVO> leaderPayList = myPageMapper.leaderPayList(params);
-
-        log.info("leaderPayList params : " + leaderPayList);
-
-
         return leaderPayList;
     }
 
     @Override
     public int applyBodyguard(Long id, String guardType) throws Exception {
         // TODO Auto-generated method stub
-        log.info("MyPageServiceImpl applyBodyguard id : " + id);
-        log.info("MyPageServiceImpl applyBodyguard guardType : " + guardType);
         int result =  myPageMapper.applyBodyguard(id, guardType);
 
         return result;
@@ -206,8 +180,9 @@ public class MyPageServiceImpl implements MyPageService {
     @Transactional // 트랜잭션 관리
     @Override
     public boolean changeUserPassword(Long userId, String currentPassword, String newPassword) throws Exception {
+        // TODO Auto-generated method stub
         // 1. 현재 사용자 정보(특히 저장된 해시된 비밀번호)를 DB에서 가져옴
-        UserVO user = myPageMapper.findUserById(userId); // ⭐ findUserById는 MyPageMapper에 마이클이 추가해야 함! ⭐
+        UserVO user = myPageMapper.findUserById(userId);
 
         if (user == null) {
             throw new IllegalStateException("해당 사용자를 찾을 수 없습니다.");
@@ -217,7 +192,7 @@ public class MyPageServiceImpl implements MyPageService {
         // passwordEncoder.matches(평문 비밀번호, 해시된 비밀번호)
         if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
             // 현재 비밀번호 불일치
-            return false; // 컨트롤러에서 이에 맞는 메시지 반환
+            return false;
         }
 
         // 3. 새 비밀번호가 현재 비밀번호와 다른지 확인
@@ -230,7 +205,6 @@ public class MyPageServiceImpl implements MyPageService {
         String encodedNewPassword = passwordEncoder.encode(newPassword);
 
         // 5. DB에 새 비밀번호 저장 (업데이트)
-        // ⭐ updatePassword는 MyPageMapper에 마이클이 추가해야 함! ⭐
         int result = myPageMapper.updatePassword(userId, encodedNewPassword);
 
         return result > 0; // 업데이트 성공 여부 반환
@@ -246,19 +220,13 @@ public class MyPageServiceImpl implements MyPageService {
     public int pointFull(Long id) throws Exception {
         // TODO Auto-generated method stub
         int pointFull = myPageMapper.pointFull(id);
-        log.info("MyPageServiceImpl pointFull pointFull : " + pointFull);
 
         return pointFull;
     }
     @Override
     public List<PointHistoryVO> referrerList(Long userNo, String targetMonth) throws Exception {
         // TODO Auto-generated method stub
-        log.info("MyPageServiceImpl referrerList userNo : " + userNo);
-        log.info("MyPageServiceImpl referrerList targetMonth : " + targetMonth);
-
         List<PointHistoryVO> referrerList = myPageMapper.referrerList(userNo, targetMonth);
-
-        log.info("MyPageServiceImpl referrerList referrerList : " + referrerList);
 
         return referrerList;
     }
@@ -342,8 +310,7 @@ public class MyPageServiceImpl implements MyPageService {
 
     @Override
     public int updateUserInfo(Long userIdFromDb, UserVO userVo) throws Exception {
-        log.info("updateUserInfo userIdFromDb + " + userIdFromDb);
-        log.info("updateUserInfo userVO + " + userVo);
+        // TODO Auto-generated method stub
         int result = myPageMapper.updateUserInfo(userIdFromDb, userVo);
 
         return result;

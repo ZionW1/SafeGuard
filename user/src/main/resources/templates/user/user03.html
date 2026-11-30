@@ -96,94 +96,76 @@
     <script src="//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
 
     <script th:inline="javascript">
-        // /*<![CDATA[*/
-        // const isAuthenticated = /*[[${#authentication.principal != 'anonymousUser'}]]*/ false; // 서버에서 boolean 값 주입
-        // if (isAuthenticated) {
-        //     console.log("JavaScript: 사용자 로그인 상태입니다.");
-        // } else {
-        //     console.log("JavaScript: 사용자 로그인 상태가 아닙니다.");
-        // }
-        // /*]]>*/
-        document.addEventListener('DOMContentLoaded', function () {
+        var element_wrap = document.getElementById('address_search_wrap');
 
-        });
-
-        // const csrfToken = /*[[${_csrf.token}]]*/ '';
-        // const csrfHeaderName = /*[[${_csrf.headerName}]]*/ '';
-
-var element_wrap = document.getElementById('address_search_wrap');
-
-function foldDaumPostcode() {
-    document.getElementById('address_modal_background').style.display = 'none';
-}
-
-function execDaumPostcode() {
-    var element_wrap = document.getElementById('address_search_wrap');
-    var modal_bg = document.getElementById('address_modal_background');
-
-    modal_bg.style.display = 'flex'; // 모달 보이기
-
-    new daum.Postcode({
-        oncomplete: function(data) {
-            var addr = '';
-            var extraAddr = '';
-            console.log(data.sido);
-            if (data.userSelectedType === 'R') {
-                addr = data.roadAddress;
-            } else {
-                addr = data.jibunAddress;
-            }
-
-            if(data.userSelectedType === 'R'){
-                if(data.bname !== '' && /[동|로|가]$/g.test(data.bname)){
-                    extraAddr += data.bname;
-                }
-                if(data.buildingName !== '' && data.apartment === 'Y'){
-                    extraAddr += (extraAddr !== '' ? ', ' + data.buildingName : data.buildingName);
-                }
-                if(extraAddr !== ''){
-                    extraAddr = ' (' + extraAddr + ')';
-                }
-            }
-            console.log(data)
-            document.getElementById('zoneCode').value = data.zonecode;
-            document.getElementById('address').value = addr + extraAddr;
-            document.getElementById('province').value = data.sido;
-            document.getElementById('city').value = data.sigungu;
-            document.getElementById('roadName').value = data.roadname;
-            document.getElementById('roadAddress').value = data.roadAddress;
-            // document.getElementById('jibunAddress').value = data.jibunAddress;
-            document.getElementById('extraAddress').value = data.bname;
-
-            // document.getElementById('detailAddress').value = ''
-            document.getElementById('detailAddress').focus();
-
-            foldDaumPostcode(); // 모달 닫기
-
-        },
-        onresize : function(size) {
-            element_wrap.style.height = 460 + 'px';
-        },
-        width : '100%',
-        height : '100%'
-    }).embed(element_wrap);
-}
-
-    // roadAddress detailAddress를 합쳐서 fullAddress를 업데이트하는 함수
-    function updateFullAddress() {
-        const jibunAddr = document.getElementById('roadAddress').value;      // 숨겨진 지번 주소 (Daum API 결과)
-        const detailAddr = document.getElementById('detailAddress').value;    // 사용자가 직접 입력하는 상세 주소
-
-        let combinedAddress = jibunAddr; // 기본은 지번 주소로 시작
-
-        // 상세 주소 필드에 값이 있다면 지번 주소 뒤에 추가
-        if (detailAddr.trim() !== '') { // trim()으로 공백 제거 후 내용이 있는지 확인
-            combinedAddress += ' ' + detailAddr; // 공백을 넣어 구분
+        function foldDaumPostcode() {
+            document.getElementById('address_modal_background').style.display = 'none';
         }
-        console.log(combinedAddress);
-        // 최종적으로 조합된 주소를 fullAddress hidden 필드에 설정
-        document.getElementById('fullAddress').value = combinedAddress.trim(); // 마지막 공백까지 제거
-    }
+
+        function execDaumPostcode() {
+            var element_wrap = document.getElementById('address_search_wrap');
+            var modal_bg = document.getElementById('address_modal_background');
+
+            modal_bg.style.display = 'flex'; // 모달 보이기
+
+            new daum.Postcode({
+                oncomplete: function(data) {
+                    var addr = '';
+                    var extraAddr = '';
+                    if (data.userSelectedType === 'R') {
+                        addr = data.roadAddress;
+                    } else {
+                        addr = data.jibunAddress;
+                    }
+
+                    if(data.userSelectedType === 'R'){
+                        if(data.bname !== '' && /[동|로|가]$/g.test(data.bname)){
+                            extraAddr += data.bname;
+                        }
+                        if(data.buildingName !== '' && data.apartment === 'Y'){
+                            extraAddr += (extraAddr !== '' ? ', ' + data.buildingName : data.buildingName);
+                        }
+                        if(extraAddr !== ''){
+                            extraAddr = ' (' + extraAddr + ')';
+                        }
+                    }
+                    document.getElementById('zoneCode').value = data.zonecode;
+                    document.getElementById('address').value = addr + extraAddr;
+                    document.getElementById('province').value = data.sido;
+                    document.getElementById('city').value = data.sigungu;
+                    document.getElementById('roadName').value = data.roadname;
+                    document.getElementById('roadAddress').value = data.roadAddress;
+                    // document.getElementById('jibunAddress').value = data.jibunAddress;
+                    document.getElementById('extraAddress').value = data.bname;
+
+                    // document.getElementById('detailAddress').value = ''
+                    document.getElementById('detailAddress').focus();
+
+                    foldDaumPostcode(); // 모달 닫기
+
+                },
+                onresize : function(size) {
+                    element_wrap.style.height = 460 + 'px';
+                },
+                width : '100%',
+                height : '100%'
+            }).embed(element_wrap);
+        }
+
+        // roadAddress detailAddress를 합쳐서 fullAddress를 업데이트하는 함수
+        function updateFullAddress() {
+            const jibunAddr = document.getElementById('roadAddress').value;      // 숨겨진 지번 주소 (Daum API 결과)
+            const detailAddr = document.getElementById('detailAddress').value;    // 사용자가 직접 입력하는 상세 주소
+
+            let combinedAddress = jibunAddr; // 기본은 지번 주소로 시작
+
+            // 상세 주소 필드에 값이 있다면 지번 주소 뒤에 추가
+            if (detailAddr.trim() !== '') { // trim()으로 공백 제거 후 내용이 있는지 확인
+                combinedAddress += ' ' + detailAddr; // 공백을 넣어 구분
+            }
+            // 최종적으로 조합된 주소를 fullAddress hidden 필드에 설정
+            document.getElementById('fullAddress').value = combinedAddress.trim(); // 마지막 공백까지 제거
+        }
 
     </script>
 </head>
@@ -285,7 +267,6 @@ function execDaumPostcode() {
     <!-- ✅ 드래그앤드롭 스크립트 -->
     <script th:inline="javascript">
         const infoForm = document.getElementById("form");
-        console.log("infoForm : " + infoForm);
         infoForm.addEventListener('submit', function(e) {
             e.preventDefault();
             let getAddress = /*[[${getAddress}]]*/ null;
@@ -318,9 +299,6 @@ function execDaumPostcode() {
             }
 
             const formData = new FormData(infoForm);
-            // for (let [key, value] of formData.entries()) {
-            //     console.log(key + ': ' + value);
-            // }
             formData.set('phoneNum', phoneNum);
             formData.set('bankNm', bankNm);
             formData.set('accountNumber', accountNumber);
@@ -338,7 +316,6 @@ function execDaumPostcode() {
                     return res.json();
             })
             .then(data => {
-                console.log("data : " + JSON.stringify(data));
                 if (!data.success) {
                     alert("이미 가입된 번호입니다.");
                 return;

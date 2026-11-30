@@ -8,7 +8,6 @@ import org.springframework.stereotype.Service;
 import com.safeg.user.vo.BannerVO;
 import com.safeg.user.vo.CampaignVO;
 import com.safeg.user.vo.Option;
-import com.safeg.user.vo.Page;
 import com.safeg.user.vo.UserCampaignVO;
 import com.safeg.user.mapper.MainMapper;
 
@@ -25,8 +24,6 @@ public class MainServiceImpl implements MainService{
     public List<CampaignVO> campaignFavorite() throws Exception {
         // TODO Auto-generated method stub
         List<CampaignVO> campaignFavorite = mainMapper.campaignFavorite();
-        log.info("campaignFavorite + " + campaignFavorite);
-
         return campaignFavorite;
     }
 
@@ -34,8 +31,6 @@ public class MainServiceImpl implements MainService{
     public List<CampaignVO> campaignWorkable() throws Exception {
         // TODO Auto-generated method stub
         List<CampaignVO> campaignWorkable = mainMapper.campaignWorkable();
-        log.info("campaignWorkable + " + campaignWorkable);
-
         return campaignWorkable;
     }
 
@@ -43,8 +38,6 @@ public class MainServiceImpl implements MainService{
     public List<CampaignVO> campaignNew() throws Exception {
         // TODO Auto-generated method stub
         List<CampaignVO> campaignNew = mainMapper.campaignNew();
-        log.info("campaignNew + ");
-
         return campaignNew;
     }
 
@@ -130,8 +123,8 @@ public class MainServiceImpl implements MainService{
     public List<BannerVO> bannerList() throws Exception {
         // TODO Auto-generated method stub
         List<BannerVO> bannerList = mainMapper.bannerList();
-        
+
         return bannerList;
     }
-    
+
 }

@@ -8,7 +8,6 @@ import org.springframework.ui.Model;
 
 import com.safeg.user.service.NoticeService;
 import com.safeg.user.vo.AdminContentVO;
-import com.safeg.user.vo.NoticeVO;
 
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
@@ -18,16 +17,15 @@ import org.springframework.web.bind.annotation.RequestParam;
 @Controller
 @Slf4j
 public class NoticeController {
-    
+
     @Autowired
     NoticeService noticeService;
 
     @GetMapping("/notice01")
     public String notice01(Model model, HttpServletRequest request) throws Exception {
-        log.info("NoticeController noticeList() 호출");
         List<AdminContentVO> noticeList = noticeService.noticeList();
         List<AdminContentVO> noticeListFixed = noticeService.noticeListFixed();
-        
+
         model.addAttribute("noticeList", noticeList);
         model.addAttribute("noticeListFixed", noticeListFixed);
 
@@ -38,9 +36,7 @@ public class NoticeController {
 
     @GetMapping("/notice02")
     public String notice02(Model model, HttpServletRequest request, @RequestParam("id") String id) throws Exception {
-        log.info("NoticeController noticeSelect() 호출 : " + id);
         AdminContentVO noticeSelect= noticeService.noticeSelect(id);
-        log.info("NoticeController noticeSelect() 호출" + noticeSelect.toString()); ;
 
         model.addAttribute("currentURI", request.getRequestURI());
         model.addAttribute("noticeSelect", noticeSelect);

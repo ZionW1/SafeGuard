@@ -72,7 +72,7 @@
     <div class="modal-content">
         <div class="modal-header">
             <h2>개인정보 수집 및 이용 동의 <a href="javascript:void(0);" class="popup_X_button" id="close-modal-x">X</a></h2>
-            
+
         </div>
         <div class="modal-body">
             <p>1. 수집 항목: 이름, 이메일, 연락처...</p>
@@ -134,7 +134,7 @@ registerForm.addEventListener('submit', function(e) {
         alert("인증번호 입력 후 가입해주세요.");
         return;
     }
-    
+
     // 2. FormData 생성
     const formData = new URLSearchParams(new FormData(registerForm));
 
@@ -176,7 +176,7 @@ registerForm.addEventListener('submit', function(e) {
             alert("번호를 입력해주세요.");
             return;
         }
-        
+
         fetch('/auth/sendCode', {
             method: 'POST',
             headers: {
@@ -188,8 +188,6 @@ registerForm.addEventListener('submit', function(e) {
         })
         .then(response => response.text()) // json() 대신 text()로 받기
         .then(data => {
-            console.log("서버 응답 데이터:", data);
-            
             if (data.duplicate) {
             alert("이미 가입된 번호입니다. 로그인 페이지로 이동하세요.");
             return;
@@ -198,7 +196,7 @@ registerForm.addEventListener('submit', function(e) {
             if (data.includes("성공") || data === "Test OK") {
                 resultMessage.style.color = 'blue';
                 resultMessage.textContent = '인증번호가 발송되었습니다.';
-                startTimer(); 
+                startTimer();
             } else {
                 resultMessage.style.color = 'red';
                 resultMessage.textContent = '발송 실패: ' + data;
@@ -221,9 +219,9 @@ registerForm.addEventListener('submit', function(e) {
         timerInterval = setInterval(() => {
             let minutes = Math.floor(timeLeft / 60);
             let seconds = timeLeft % 60;
-            document.getElementById('timer').textContent = 
+            document.getElementById('timer').textContent =
                 `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
-            
+
             if (timeLeft <= 0) {
                 clearInterval(timerInterval);
                 alert("인증 시간이 만료되었습니다. 다시 시도해주세요.");
@@ -272,7 +270,7 @@ registerForm.addEventListener('submit', function(e) {
                 if(icon) icon.className = 'fa-regular fa-eye'; // 뜬 눈으로 변경
             }
         }
-        
+
         const openBtn = document.getElementById('open-modal');
         const closeBtnX = document.getElementById('close-modal-x');
         const closeBtnOk = document.getElementById('close-modal-btn');
@@ -299,7 +297,7 @@ registerForm.addEventListener('submit', function(e) {
         window.onclick = (event) => {
             if (event.target == modal) closeModal();
         };
-        
+
 </script>
 </body>
 </html>

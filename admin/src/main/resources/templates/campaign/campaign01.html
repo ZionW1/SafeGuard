@@ -24,7 +24,7 @@
                     <div th:replace="~{fragments/csrfFragments :: inputCsrf}"></div>
                     <!-- <select name="code" class="wdt160"> -->
                     <input type="hidden" id="savedKeyword" th:value="${option.keyword}">
-                    <select class="search_keyword wdt160" id="searchCode" name="code" onchange="changeSearchInput()">
+                    <select class="wdt160" id="searchCode" name="code" onchange="changeSearchInput()">
                         <option value="0" th:selected="${option.code==0}">전체</option>
                         <option value="1" th:selected="${option.code==1}">제목</option>
                         <option value="2" th:selected="${option.code==2}">주소</option>

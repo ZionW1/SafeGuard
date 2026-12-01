@@ -298,7 +298,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             ) > 0
         </if>
         AND c.EVENT_PERIOD_STR like CONCAT(DATE_FORMAT(NOW(), '%Y-%m'), '%')
-        and c.is_deleted = 'N'
+        AND c.is_deleted = 'N'
         GROUP BY c.campaign_Id,
         c.place_addr,
         c.campaign_title,

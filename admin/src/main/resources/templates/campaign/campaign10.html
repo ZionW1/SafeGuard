@@ -19,20 +19,25 @@
                 <div th:replace="~{fragments/sidebar :: sidebarFragment}"></div>
             </div>
             <div class="main-content">
-                <h1><a th:href="@{/campaign01}">캠페인 최근 목록</a></h1>
-                <form class="optionForm" th:action="@{/campaign01}" method="get" id="form">
+                <h1><a th:href="@{/campaign10}">캠페인 최근 목록</a></h1>
+                <form class="optionForm" th:action="@{/campaign10}" method="get" id="form">
                     <div th:replace="~{fragments/csrfFragments :: inputCsrf}"></div>
-                    <select name="code" class="wdt160">
+                    <input type="hidden" id="savedKeyword" th:value="${option.keyword}">
+                    <select class="wdt160" id="searchCode" name="code" onchange="changeSearchInput()">
                         <option value="0" th:selected="${option.code==0}">전체</option>
                         <option value="1" th:selected="${option.code==1}">제목</option>
                         <option value="2" th:selected="${option.code==2}">주소</option>
                         <option value="3" th:selected="${option.code==3}">리더자</option>
+                        <option value="4" th:selected="${option.code==4}">적립여부</option>
                     </select>
                     <select name="orderCode" id="order-code" class="wdt160">
                         <option value="0" th:selected="${option.orderCode == 0}">최신순</option>
                         <option value="1" th:selected="${option.orderCode == 1}">제목순</option>
                     </select>
-                    <input type="text" name="keyword" placeholder="검색어를 입력해 주세요." th:value="${param.keyword}" style="width: 160px;">
+                    <div id="inputArea" style="display: inline-block;">
+                        <input type="text" class="search_keyword" id="keyword" name="keyword" th:value="${option.keyword}" placeholder="검색어를 입력해 주세요." style="width: 160px;">
+                        <!-- <input type="text" name="keyword" placeholder="검색어를 입력해 주세요." th:value="${param.keyword}" style="width: 160px;"> -->
+                    </div>
                     <input class="optionSubmit" type="submit" value="검색">
                 </form>
                 <table class="info_table campaign_Table" border="1">
@@ -142,6 +147,8 @@
     </body>
     <script th:inline="javascript">
         let campaign = /*[[${campaignsList}]]*/ null;
+        const option = /*[[${option}]]*/ null;
+
         const csrfToken = document.querySelector('meta[name="_csrf"]')?.content;
         const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content;
         let selectIndex = "";
@@ -152,6 +159,55 @@
 
         let selectMap = new Map(); // key: userNo, value: userId
         let initialUser = new Set(); // 👈 최초 신청자 고정 보관함
+
+        document.addEventListener("DOMContentLoaded", function() {
+            const code = document.getElementById('searchCode');
+            const inputArea = document.getElementById('inputArea');
+            const savedKeyword = document.getElementById('savedKeyword').value; // Hidden input에서 가져온 값
+            code.selectedIndex = option.code;
+
+            if (option.code == "4") {
+
+                // 경호타입 선택 시 select 박스로 교체
+                inputArea.innerHTML = `
+                    <select class="search_keyword" id="dynamicSelect" name="keyword">
+                        <option value="00">미적립</option>
+                        <option value="01">적립완료</option>
+                    </select>
+                `;
+                // 2. 생성된 select 박스에 즉시 값 할당
+                const dynamicSelect = document.getElementById('dynamicSelect');
+                if (dynamicSelect && savedKeyword) {
+                    dynamicSelect.value = savedKeyword;
+                }
+            } else {
+                // 그 외에는 일반 텍스트 입력창
+                inputArea.innerHTML = `<input class="search_keyword" type="text" id="keyword" name="keyword" th:value="${option.keyword}" placeholder="검색어를 입력해 주세요." style="width: 160px;">`;
+            }
+        });
+
+        function changeSearchInput() {
+            const code = document.getElementById('searchCode').value;
+            const inputArea = document.getElementById('inputArea');
+            const savedKeyword = document.getElementById('savedKeyword').value; // Hidden input에서 가져온 값
+            if (code == "4") {
+                // 경호타입 선택 시 select 박스로 교체
+                inputArea.innerHTML = `
+                    <select class="search_keyword" id="dynamicSelect" name="keyword">
+                        <option value="00">미적립</option>
+                        <option value="01">적립완료</option>
+                    </select>
+                `;
+                // 2. 생성된 select 박스에 즉시 값 할당
+                const dynamicSelect = document.getElementById('dynamicSelect');
+                if (dynamicSelect && savedKeyword) {
+                    dynamicSelect.value = savedKeyword;
+                }
+            } else {
+                // 그 외에는 일반 텍스트 입력창
+                inputArea.innerHTML = `<input class="search_keyword" type="text" id="keyword" name="keyword" th:value="${option.keyword}" placeholder="검색어를 입력해 주세요." style="width: 160px;">`;
+            }
+        }
 
         function initCheckboxCount() {
             const chkPcs = document.getElementById('chkPcs');

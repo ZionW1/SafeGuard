@@ -465,4 +465,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             u.user_nm, u.id;
     </select>
 
+    <update id="updateFcmToken">
+        UPDATE user
+        SET fcm_token = #{fcmToken}
+        WHERE id = #{userId}
+    </update>
 </mapper>

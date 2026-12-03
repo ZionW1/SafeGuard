@@ -70,4 +70,6 @@ public interface UserMapper {
 
     public List<UserVO> userInfoDate(@Param("campaignId") Long campaignId, @Param("applyDate") String applyDate) throws Exception;
 
+    public int updateFcmToken(@Param("userId") Long userId, @Param("fcmToken") String fcmToken) throws Exception;
+
 }

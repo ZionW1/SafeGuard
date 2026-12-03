@@ -162,11 +162,11 @@
         let initialUser = new Set(); // 👈 최초 신청자 고정 보관함
 
         document.addEventListener("DOMContentLoaded", function() {
-            const code = document.getElementById('searchCode').value;
+            const code = document.getElementById('searchCode');
             const inputArea = document.getElementById('inputArea');
             const savedKeyword = document.getElementById('savedKeyword').value; // Hidden input에서 가져온 값
             code.selectedIndex = option.code;
-            
+
             if (option.code == "4") {
                 // 경호타입 선택 시 select 박스로 교체
                 inputArea.innerHTML = `

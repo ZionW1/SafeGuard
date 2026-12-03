@@ -1,0 +1,8 @@
+### FCM 토큰 업데이트 테스트
+POST http://localhost:8084/fcm/token
+Content-Type: application/json
+
+{
+    "userId": "27",
+    "fcmToken": "mock_token_12345"
+}

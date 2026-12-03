@@ -55,13 +55,14 @@ public class SecurityConfig {
         http
         // 1. CSRF 설정: 파일 업로드 경로도 CSRF 토큰 검사를 하지 않도록 추가합니다!
         .csrf(csrf -> csrf
-            .ignoringRequestMatchers("/inquiry01", "/inquiry02", "/review05", "/review04") 
+            .ignoringRequestMatchers("/inquiry01", "/inquiry02", "/review05", "/review04", "/img/**", "/fcm/token")
         )
         // 2. 권한 설정 (좁은 범위/구체적인 주소부터 위에서 아래로 정렬)
         .authorizeHttpRequests(auth -> auth
             .requestMatchers("/mypage", "/mypage/**").hasAnyRole("USER", "LEADER", "ADMIN")
             // 💡 특정 API 주소들을 위쪽에 명시해 주는 것이 정석입니다.
             .requestMatchers("/review05", "/img/**").permitAll()
+            .requestMatchers("/fcm/token").permitAll()
             // 💡 맨 마지막에 전체 허용을 둡니다.
             .requestMatchers("/**").permitAll()
             // 💡 리뷰 등록 페이지 주소는 로그인(인증)된 유저만 접근 가능하도록 명시!
@@ -103,17 +104,17 @@ public class SecurityConfig {
         // ⭐ 바로 요기! 로그아웃 밑, return http.build() 위에 추가합니다!
         // ==========================================
         http.sessionManagement(session -> session
-            .sessionFixation(sessionFixation -> sessionFixation.migrateSession()) 
+            .sessionFixation(sessionFixation -> sessionFixation.migrateSession())
         );
 
         return http.build();
     }
-    
+
     /**
      * 🍃 암호화 방식 빈 등록
      * @return
      */
-    
+
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
@@ -126,7 +127,7 @@ public class SecurityConfig {
      * @throws Exception
     */
     @Bean
-    public AuthenticationManager authenticationManager( 
+    public AuthenticationManager authenticationManager(
                                     AuthenticationConfiguration authenticationConfiguration ) throws Exception {
         return authenticationConfiguration.getAuthenticationManager();
     }
@@ -134,14 +135,14 @@ public class SecurityConfig {
      * 👮‍♂️🔐 사용자 인증 관리 빈 등록 메소드
      * JDBC 인증 방식
      * ✅ 데이터 소스 (URL, ID, PW) - application.properties
-     * ✅ SQL 쿼리 등록         
+     * ✅ SQL 쿼리 등록
      * ⭐ 사용자 인증 쿼리
      * ⭐ 사용자 권한 쿼리
      * @return
      */
     // @Bean
     // public UserDetailsService userDetailsService() {
-    //     JdbcUserDetailsManager userDetailsManager 
+    //     JdbcUserDetailsManager userDetailsManager
     //             = new JdbcUserDetailsManager(dataSource);
 
     //     // 사용자 인증 쿼리
@@ -170,9 +171,9 @@ public class SecurityConfig {
                 , last_used timestamp not null
             );
     * 🔄 자동 로그인 프로세스
-    * ✅ 로그인 시 
+    * ✅ 로그인 시
     *     ➡ 👩‍💼(ID, 시리즈, 토큰) 저장
-    * ✅ 로그아웃 시, 
+    * ✅ 로그아웃 시,
     *     ➡ 👩‍💼(ID, 시리즈, 토큰) 삭제
     * @return
     */
@@ -189,7 +190,7 @@ public class SecurityConfig {
         // persistent_logins 테이블 생성
         try {
             repositoryImpl.getJdbcTemplate().execute(JdbcTokenRepositoryImpl.CREATE_TABLE_SQL);
-        } 
+        }
         catch (BadSqlGrammarException e) {
             log.error("persistent_logins 테이블이 이미 존재합니다.");
         }

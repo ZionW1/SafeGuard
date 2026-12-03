@@ -285,4 +285,11 @@
             WHERE user_id = #{userId}
         ]]>
     </select>
+
+    <update id="updateFcmToken">
+        UPDATE user SET
+            fcm_token = #{fcmToken}
+        WHERE
+            id = #{userId}
+    </update>
 </mapper>

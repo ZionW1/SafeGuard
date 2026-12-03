@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class TokenRequestVO {
-    private Long userId;     // 사용자 ID (user 테이블의 PK)
+    private String userId;     // 사용자 ID (user 테이블의 PK)
     private String fcmToken; // FCM 토큰
 
 }

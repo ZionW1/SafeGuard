@@ -50,6 +50,6 @@ public interface UserService {
 
     public boolean checkId(String userId) throws Exception;
 
-    public void updateFcmToken(Long userId, String fcmToken) throws Exception;
+    public void updateFcmToken(String userId, String fcmToken) throws Exception;
 
 }

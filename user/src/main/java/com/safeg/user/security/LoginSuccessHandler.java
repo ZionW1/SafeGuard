@@ -58,6 +58,9 @@ public class LoginSuccessHandler extends SimpleUrlAuthenticationSuccessHandler {
         // 💡 [핵심 수정] fetch 요청에 일반 html이나 문자로 응답을 주기 위해 헤더 설정
         response.setContentType("text/plain;charset=UTF-8");
         response.setStatus(HttpServletResponse.SC_OK);
+        // response.setHeader("Access-Control-Allow-Origin", "*"); // CORS 허용 (필요 시 도메인 제한 가능)
+        // response.setHeader("Access-Control-Allow-Methods", "POST, GET, OPTIONS, DELETE");
+        response.setHeader("userId", username); // 사용자 ID를 헤더에 추가
 
         // 🚀 프론트엔드 자바스크립트에게 가야 할 최종 목적지 주소를 글자(Body)로 넘겨줍니다.
         response.getWriter().write(redirectUrl);

@@ -256,7 +256,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public void updateFcmToken(Long userId, String fcmToken) throws Exception {
+    public void updateFcmToken(String userId, String fcmToken) throws Exception {
         // userId를 기반으로 해당 사용자의 FCM 토큰을 업데이트
         log.info("userId + " + userId);
         log.info("fcmToken + " + fcmToken);

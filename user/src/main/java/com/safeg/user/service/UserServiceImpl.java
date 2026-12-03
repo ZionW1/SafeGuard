@@ -258,6 +258,9 @@ public class UserServiceImpl implements UserService {
     @Override
     public void updateFcmToken(Long userId, String fcmToken) throws Exception {
         // userId를 기반으로 해당 사용자의 FCM 토큰을 업데이트
+        log.info("userId + " + userId);
+        log.info("fcmToken + " + fcmToken);
+
         int result = userMapper.updateFcmToken(userId, fcmToken);
         if (result == 0) {
             throw new Exception("FCM 토큰 업데이트 실패: 사용자 ID가 존재하지 않음");

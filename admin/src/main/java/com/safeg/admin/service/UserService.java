@@ -45,6 +45,4 @@ public interface UserService {
 
     public List<UserVO> userInfoDate(Long campaignId, String applyDate) throws Exception;
 
-    public void updateFcmToken(Long userId, String fcmToken) throws Exception;
-
 }

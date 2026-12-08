@@ -35,3 +35,6 @@ out/
 
 ### VS Code ###
 .vscode/
+
+*firebase-service-account*.json
+user/src/main/resources/firebase-service-account.json

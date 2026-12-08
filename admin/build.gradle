@@ -6,8 +6,8 @@ plugins {
 }
 
 // Toolchain 대신 이 방식을 쓰세요 (가장 안전)
-sourceCompatibility = '17'
-targetCompatibility = '17'
+// sourceCompatibility = '17'
+// targetCompatibility = '17'
 
 group = 'com.safeg'
 version = '0.0.1-SNAPSHOT'
@@ -64,6 +64,8 @@ dependencies {
 
     // Other dependencies (e.g., database driver)
     implementation 'com.mysql:mysql-connector-j' // MySQL 8.0.31 이후 버전에 맞는 올바른 의존성
+
+    implementation 'com.google.firebase:firebase-admin:9.2.0'
     // or
     runtimeOnly 'com.h2database:h2' // Example for H2 database
 

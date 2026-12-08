@@ -6,8 +6,13 @@ plugins {
 }
 
 // Toolchain 대신 이 방식을 쓰세요 (가장 안전)
-sourceCompatibility = '17'
-targetCompatibility = '17'
+// sourceCompatibility = '17'
+// targetCompatibility = '17'
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
 
 group = 'com.safeg'
 version = '0.0.1-SNAPSHOT'
@@ -68,6 +73,7 @@ dependencies {
 
     implementation 'org.apache.poi:poi:5.2.3'
     implementation 'org.apache.poi:poi-ooxml:5.2.3'
+    implementation 'com.google.firebase:firebase-admin:9.2.0'
 }
 
 tasks.withType(JavaCompile) {

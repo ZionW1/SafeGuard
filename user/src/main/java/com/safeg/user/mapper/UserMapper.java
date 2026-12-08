@@ -53,6 +53,4 @@ public interface UserMapper {
 
     public boolean checkId(String userId) throws Exception;
 
-    public int updateFcmToken(@Param("userId") String userId, @Param("fcmToken") String fcmToken)throws Exception;
-
 }

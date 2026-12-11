@@ -8,6 +8,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 
+import com.safeg.admin.service.FcmService;
 import com.safeg.admin.service.FileService;
 import com.safeg.admin.service.UserService;
 import com.safeg.admin.util.EncryptionUtil;
@@ -35,6 +36,8 @@ public class UserController {
     private final UserService userService;
 
     private final FileService fileService;
+
+    private final FcmService fcmService;
 
     @GetMapping("/user01")
     public String user01(@AuthenticationPrincipal CustomUser authUser, Model model, Option option, Page page) throws Exception {
@@ -259,7 +262,28 @@ public class UserController {
         Map<String, Object> response = new HashMap<>();
         try {
             // 일반 유저로 변경하는 서비스 로직 호출
-            userService.userUpdate(userVO); // 또는 userVO를 넘겨서 처리
+            int result = userService.userUpdate(userVO); // 또는 userVO를 넘겨서 처리
+
+            if (result <= 0) {
+                response.put("success", false);
+                response.put("message", "사용자 변경 실패: DB 업데이트 실패");
+                return response;
+            } else {
+                List<String> specificFcmToken = fcmService.specificFcmToken(); // 예: 역할/상태 조건 추가 가능
+                if(specificFcmToken != null && !specificFcmToken.isEmpty()) {
+                    for (String token : specificFcmToken) {
+                        String updateUserNm = String.valueOf(userVO.getUserNm());
+                        fcmService.sendMessage(token, "일반 유저 변경", updateUserNm+"님이 일반유저로 변경 되었습니다.");
+                    }
+                    response.put("success", true);
+                    response.put("message", "사용자가 성공적으로 변경되었습니다.");
+                } else {
+                    log.info("FCM 토큰이 존재하지 않아 알림 전송 실패");
+
+                    response.put("success", true);
+                    response.put("message", "사용자가 성공적으로 변경되었습니다.");
+                }
+            }
             response.put("success", true);
             response.put("message", "사용자가 성공적으로 일반 유저로 변경되었습니다.");
         } catch (Exception e) {
@@ -273,13 +297,35 @@ public class UserController {
     @PostMapping("/user06")
     @ResponseBody
     public Map<String, Object> user06(@ModelAttribute UserVO userVO) throws Exception {
+        log.info("user06 update : " + userVO.toString());
         Map<String, Object> response = new HashMap<>();
+
         try {
             // 일반 유저로 변경하는 서비스 로직 호출
-            userService.userLeaderUpdate(userVO); // 또는 userVO를 넘겨서 처리
+            int result = userService.userLeaderUpdate(userVO); // 또는 userVO를 넘겨서 처리
 
-            response.put("success", true);
-            response.put("message", "사용자가 성공적으로 일반 유저로 변경되었습니다.");
+            if(result <= 0) {
+                response.put("success", false);
+                response.put("message", "사용자 리더자 변경 실패: DB 업데이트 실패");
+                return response;
+            } else {
+                List<String> specificFcmToken = fcmService.specificFcmToken(); // 예: 역할/상태 조건 추가 가능
+                if(specificFcmToken != null && !specificFcmToken.isEmpty()) {
+                    for (String token : specificFcmToken) {
+                        String updateUserNm = String.valueOf(userVO.getUserNm());
+                        fcmService.sendMessage(token, "인솔자 변경", updateUserNm+"님이 인솔자로 변경 되었습니다.");
+                    }
+                    response.put("success", true);
+                    response.put("message", "사용자가 성공적으로 리더자로 변경되었습니다.");
+                } else {
+                    log.info("FCM 토큰이 존재하지 않아 알림 전송 실패");
+
+                    response.put("success", true);
+                    response.put("message", "사용자가 성공적으로 리더자로 변경되었습니다.");
+                }
+            }
+            // response.put("success", true);
+            // response.put("message", "사용자가 성공적으로 일반 유저로 변경되었습니다.");
         } catch (Exception e) {
             response.put("success", false);
             response.put("message", "사용자 변경 중 오류가 발생했습니다: " + e.getMessage());
@@ -294,8 +340,28 @@ public class UserController {
         Map<String, Object> response = new HashMap<>();
         try {
             // 일반 유저로 변경하는 서비스 로직 호출
-            userService.userStop(userVO.getId()); // 또는 userVO를 넘겨서 처리
+            int result = userService.userStop(userVO.getId()); // 또는 userVO를 넘겨서 처리
 
+            if (result <= 0) {
+                response.put("success", false);
+                response.put("message", "사용자 변경 실패: DB 업데이트 실패");
+                return response;
+            } else {
+                List<String> specificFcmToken = fcmService.specificFcmToken(); // 예: 역할/상태 조건 추가 가능
+                if(specificFcmToken != null && !specificFcmToken.isEmpty()) {
+                    for (String token : specificFcmToken) {
+                        String updateUserNm = String.valueOf(userVO.getUserNm());
+                        fcmService.sendMessage(token, "유저 변경", updateUserNm+"님이 정지 상태로 변경 되었습니다.");
+                    }
+                    response.put("success", true);
+                    response.put("message", "사용자가 성공적으로 변경되었습니다.");
+                } else {
+                    log.info("FCM 토큰이 존재하지 않아 알림 전송 실패");
+
+                    response.put("success", true);
+                    response.put("message", "사용자가 성공적으로 변경되었습니다.");
+                }
+            }
             response.put("success", true);
             response.put("message", "사용자가 성공적으로 정지 상태로 변경되었습니다.");
         } catch (Exception e) {
@@ -312,10 +378,28 @@ public class UserController {
         Map<String, Object> response = new HashMap<>();
         try {
             // 일반 유저로 변경하는 서비스 로직 호출
-            userService.userUnstop(userVO.getId()); // 또는 userVO를 넘겨서 처리
+            int result = userService.userUnstop(userVO.getId()); // 또는 userVO를 넘겨서 처리
 
-            response.put("success", true);
-            response.put("message", "사용자가 성공적으로 상태 변경되었습니다.");
+            if (result <= 0) {
+                response.put("success", false);
+                response.put("message", "사용자 변경 실패: DB 업데이트 실패");
+                return response;
+            } else {
+                List<String> specificFcmToken = fcmService.specificFcmToken(); // 예: 역할/상태 조건 추가 가능
+                if(specificFcmToken != null && !specificFcmToken.isEmpty()) {
+                    for (String token : specificFcmToken) {
+                        String updateUserNm = String.valueOf(userVO.getUserNm());
+                        fcmService.sendMessage(token, "유저 변경", updateUserNm+"님이 정지 해제 되었습니다.");
+                    }
+                    response.put("success", true);
+                    response.put("message", "사용자가 성공적으로 변경되었습니다.");
+                } else {
+                    log.info("FCM 토큰이 존재하지 않아 알림 전송 실패");
+
+                    response.put("success", true);
+                    response.put("message", "사용자가 성공적으로 변경되었습니다.");
+                }
+            }
         } catch (Exception e) {
             response.put("success", false);
             response.put("message", "사용자 변경 중 오류가 발생했습니다: " + e.getMessage());
@@ -327,14 +411,35 @@ public class UserController {
     @PostMapping("/user09")
     @ResponseBody
     public Map<String, Object> user09(@ModelAttribute UserVO userVO) throws Exception {
+        log.info("user09 update : " + userVO.toString());
         Map<String, Object> response = new HashMap<>();
 
         try {
             // 일반 유저로 변경하는 서비스 로직 호출
-            userService.guardTypeChange(userVO); // 또는 userVO를 넘겨서 처리
+            int result = userService.guardTypeChange(userVO); // 또는 userVO를 넘겨서 처리
 
+            if (result <= 0) {
+                response.put("success", false);
+                response.put("message", "사용자 변경 실패: DB 업데이트 실패");
+                return response;
+            } else {
+                List<String> specificFcmToken = fcmService.specificFcmToken(); // 예: 역할/상태 조건 추가 가능
+                if(specificFcmToken != null && !specificFcmToken.isEmpty()) {
+                    for (String token : specificFcmToken) {
+                        String updateUserNm = String.valueOf(userVO.getUserNm());
+                        fcmService.sendMessage(token, "인솔자 변경", updateUserNm+"님이 " + userVO.getRoleNm() + "(으)로 변경 되었습니다.");
+                    }
+                    response.put("success", true);
+                    response.put("message", "사용자가 성공적으로 변경되었습니다.");
+                } else {
+                    log.info("FCM 토큰이 존재하지 않아 알림 전송 실패");
+
+                    response.put("success", true);
+                    response.put("message", "사용자가 성공적으로 변경되었습니다.");
+                }
+            }
             response.put("success", true);
-            response.put("message", "사용자가 성공적으로 상태 변경되었습니다.");
+            response.put("message", "사용자가 성공적으로 변경되었습니다.");
         } catch (Exception e) {
             response.put("success", false);
             response.put("message", "사용자 변경 중 오류가 발생했습니다: " + e.getMessage());

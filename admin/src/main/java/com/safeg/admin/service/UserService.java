@@ -33,7 +33,7 @@ public interface UserService {
 
     public List<UserVO> userAddressList() throws Exception;
 
-    public void guardTypeChange(UserVO userVO) throws Exception;
+    public int guardTypeChange(UserVO userVO) throws Exception;
 
     public Long referrerId(String referrerId) throws Exception;
 

@@ -13,4 +13,19 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         WHERE
             fcm_token IS NOT NULL
     </select>
+
+    <select id="specificFcmToken" resultType="String">
+        SELECT DISTINCT fcm_token
+        FROM user
+        WHERE user_id IN (
+            <!-- SELECT user_id
+            FROM user
+            WHERE user_id IN (
+                SELECT user_id
+                FROM user
+                WHERE fcm_token IS NOT NULL
+            ) -->
+            'pringles', 'akql6824'
+        )
+    </select>
 </mapper>

@@ -169,7 +169,7 @@ public class CampaignController {
         int result = 1;
         if(result > 0){
             List<String> bringFcmToken = fcmService.bringFcmToken(); // 예: 역할/상태 조건 추가 가능
-            log.info("FCM 토큰 가져오기 결과: " + bringFcmToken);
+
             if(bringFcmToken != null && !bringFcmToken.isEmpty()) {
                 for (String token : bringFcmToken) {
                     fcmService.sendMessage(token, "새로운 캠페인 등록", "새로운 캠페인이 등록되었습니다.!");

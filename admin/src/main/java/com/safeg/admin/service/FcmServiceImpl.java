@@ -32,13 +32,9 @@ public class FcmServiceImpl implements FcmService {
     public void sendMessage(String targetToken, String title, String body) {
         // 실제 FCM 메시지 전송 로직을 구현해야 합니다.
         // 예를 들어, Firebase Admin SDK를 사용하여 메시지를 전송할 수 있습니다.
-        System.out.println("Sending message to token: " + targetToken);
-        System.out.println("Title: " + title);
-        System.out.println("Body: " + body);
-
         try {
             if (targetToken == null || targetToken.isEmpty()) {
-                System.out.println("FCM 토큰이 유효하지 않습니다.");
+                log.info("FCM 토큰이 유효하지 않습니다.");
                 return;
             }
 
@@ -55,11 +51,11 @@ public class FcmServiceImpl implements FcmService {
 
             // FirebaseMessaging을 통해 전송
             String response = FirebaseMessaging.getInstance().send(message);
-            System.out.println("Successfully sent message: " + response);
+            log.info("Successfully sent message: " + response);
 
         } catch (Exception e) {
             e.printStackTrace();
-            System.out.println("FCM 메시지 전송 실패: " + e.getMessage());
+            log.error("FCM 메시지 전송 실패: " + e.getMessage());
         }
     }
 
@@ -71,6 +67,16 @@ public class FcmServiceImpl implements FcmService {
             throw new Exception("FCM 토큰 조회 실패: FCM 토큰이 존재하지 않음");
         }
         return updateFcmUser;
+    }
+
+    public List<String> specificFcmToken() throws Exception {
+        // 특정 조건에 맞는 사용자들의 FCM 토큰을 가져오는 로직을 구현해야 합니다.
+        // 예를 들어, 데이터베이스에서 특정 조건(예: 역할, 상태 등)에 맞는 FCM 토큰을 조회할 수 있습니다.
+        List<String> specificFcmUser = fcmMapper.specificFcmToken();
+        if (specificFcmUser == null || specificFcmUser.isEmpty()) {
+            throw new Exception("특정 FCM 토큰 조회 실패: 조건에 맞는 FCM 토큰이 존재하지 않음");
+        }
+        return specificFcmUser;
     }
 
 }

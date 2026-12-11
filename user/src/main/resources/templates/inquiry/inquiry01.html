@@ -56,9 +56,9 @@
     overflow-x: auto;      /* 가로 방향으로 넘치면 스크롤 생성 */
     white-space: nowrap;   /* 글자가 아래로 떨어지지 않게 한 줄로 고정 */
     -webkit-overflow-scrolling: touch; /* 모바일에서 부드러운 스크롤 */
-    
+
     /* 텍스트 정렬은 원하는 대로 */
-    text-align: left; 
+    text-align: left;
 }
 
 /* 3. 스크롤바 디자인 (모바일에서 깔끔하게 보이도록 숨기거나 최소화) */
@@ -81,7 +81,7 @@
         padding-bottom: 10px;
         color: #111;
     }
-    
+
 
     .agreement-wrapper {
         max-width: 100%;
@@ -151,6 +151,10 @@
     }
 
 hr { border: 0; border-top: 1px solid #eee; margin: 15px 0; }
+
+.mgl20 {
+    margin-left: 20px;
+}
     </style>
 </head>
 <body>
@@ -166,46 +170,46 @@ hr { border: 0; border-top: 1px solid #eee; margin: 15px 0; }
                 <div class="input-grid">
                     <div class="input-group">
                         <label class="input-label">업체명</label>
-                        <input type="text" name="companyNm" class="form-input" th:value="${userName}" placeholder="행사명을 입력해주세요">
+                        <input type="text" name="companyNm" id="companyNm" class="form-input" placeholder="업체명을 입력해주세요">
                     </div>
 
                     <div class="input-group">
                         <label class="input-label">전화번호 <span class="label-sub">(-제외)</span></label>
-                        <input type="number" name="phoneNum" class="form-input" placeholder="전화번호를 입력해주세요">
+                        <input type="number" name="phoneNum" id="phoneNum" class="form-input" placeholder="전화번호를 입력해주세요">
                     </div>
 
                     <div class="input-group">
                         <label class="input-label">결제일</label>
-                        <input type="date" name="payDate" class="form-input" placeholder="결제일을 입력해주세요">
+                        <input type="date" name="payDate" id="payDate" class="form-input" placeholder="결제일을 입력해주세요">
                     </div>
 
                     <div class="input-group">
-                        <label class="input-label">집결시간</label>
-                        <input type="tel" name="gatheringTime" class="form-input" placeholder="예) 2026-01-01 - 2026-01-02 오후 1시">
+                        <label class="input-label">행사기간</label>
+                        <input type="tel" name="gatheringTime" id="gatheringTime" class="form-input" placeholder="예) 2027-01-01 - 2027-01-02 오후 1시">
                     </div>
 
                     <div class="input-group">
                         <label class="input-label">단가</label>
-                        <input type="tel" name="salary" class="form-input" placeholder="단가를 입력해주세요">
+                        <input type="tel" name="salary" id="salary" class="form-input" placeholder="단가를 입력해주세요">
                     </div>
 
                     <div class="input-group">
                         <label class="input-label">복장</label>
-                        <input type="tel" name="costume" class="form-input" placeholder="복장을 입력해주세요">
+                        <input type="tel" name="costume" id="costume" class="form-input" placeholder="복장을 입력해주세요">
                     </div>
 
                     <div class="input-group">
                         <label class="input-label">주소</label>
-                        <input type="tel" name="address" class="form-input" placeholder="복장을 입력해주세요">
+                        <input type="tel" name="address" id="address" class="form-input" placeholder="주소를 입력해주세요">
                     </div>
 
                     <div class="input-group">
                         <label class="input-label">타입</label>
                         <!-- <input type="tel" name="inquiryType" class="form-input" placeholder="복장을 입력해주세요"> -->
-                        <select name="inquiryType" class="form-input">
-                            <option value="01">경호</option>
-                            <option value="02">진행</option>
-                            <option value="03">수행</option>
+                        <select name="campaignType" id="campaignType" class="form-input">
+                            <option value="경호">경호</option>
+                            <option value="진행">진행</option>
+                            <option value="수행">수행</option>
                         </select>
                     </div>
                 </div>
@@ -213,12 +217,12 @@ hr { border: 0; border-top: 1px solid #eee; margin: 15px 0; }
                 <div class="input-grid-title">
                     <div class="input-group">
                         <label class="input-label">행사명</label>
-                        <input type="text" name="campaignTitle" class="form-input" placeholder="제목을 입력해주세요">
+                        <input type="text" name="title" id="title" class="form-input" placeholder="행사명을 입력해주세요">
                     </div>
                     </div>
                 <div class="input-group">
                     <label class="input-label">행사 내용</label>
-                    <textarea name="content" class="form-textarea" 
+                    <textarea name="content" id="content" class="form-textarea"
                             placeholder="상담 가능 시간 (예. 오후 1시~3시 사이):&#10;&#10;상세 문의 내용 : "></textarea>
                 </div>
 
@@ -227,10 +231,6 @@ hr { border: 0; border-top: 1px solid #eee; margin: 15px 0; }
                         <input type="checkbox" name="agree" required>
                         <span class="agree-link">개인정보 수집·이용 및 광고성 정보 수신 전체 동의</span>
                     </label> -->
-
-                    
-
-
                     <div class="agreement-wrapper">
                         <div class="accordion-header" id="main-accordion-btn">
                             <strong>개인정보 수집 및 이용 동의</strong>
@@ -247,8 +247,8 @@ hr { border: 0; border-top: 1px solid #eee; margin: 15px 0; }
                         <div class="accordion-content" id="main-accordion-content">
                             <div class="agreement-container">
                                 <div class="check-row">
-                                    <input type="checkbox" id="check-required" class="sub-check" name="agree" required>
-                                    <label for="check-required">[필수] 개인정보보호정책에 동의합니다.</label>
+                                    <input type="checkbox" id="check-privacy" class="sub-check" name="privAgree" required>
+                                    <label for="check-privacy">[필수] 개인정보보호정책에 동의합니다.</label>
                                 </div>
                                 <div class="terms-summary">
                                     <p><strong>(목적)</strong> 행사 상담 및 견적 안내</p>
@@ -256,20 +256,16 @@ hr { border: 0; border-top: 1px solid #eee; margin: 15px 0; }
                                     <p><strong>(보유 및 이용기간)</strong> 상담 완료 후 1년 보관</p>
                                 </div>
                                 <div class="check-row">
-                                    <input type="checkbox" id="check-optional" class="sub-check" name="agreeOpt">
-                                    <label for="check-optional">[선택] 광고성 정보 수신 동의: 이벤트 소식 받기</label>
+                                    <input type="checkbox" id="check-person" class="sub-check" name="persInfoAgree" required>
+                                    <label for="check-person">[필수] 개인정보 수집 이용 동의</label>
                                 </div>
                             </div>
                         </div>
+                        <div class="check-row mgl20">
+                            <input type="checkbox" id="check-advertise" class="sub-check" name="hypeInfoAgree">
+                            <label for="check-advertise">[선택] 광고성 정보 수신 동의</label>
+                        </div>
                     </div>
-
-
-
-
-
-
-
-
                 </div>
 
                 <div class="submit-btn-wrap">
@@ -281,10 +277,19 @@ hr { border: 0; border-top: 1px solid #eee; margin: 15px 0; }
     <script th:inline="javascript">
         document.addEventListener('DOMContentLoaded', function() {
             const supportForm = document.getElementById('supportForm');
-        
+            const companyNm = document.getElementById('companyNm');
+            const phoneNum = document.getElementById('phoneNum');
+            const payDate = document.getElementById('payDate');
+            const gatheringTime = document.getElementById('gatheringTime');
+            const salary = document.getElementById('salary');
+            const costume = document.getElementById('costume');
+            const address = document.getElementById('address');
+            const title = document.getElementById('title');
+            const content = document.getElementById('content');
+
             supportForm.addEventListener('submit', function(e) {
                 e.preventDefault(); // 기본 폼 제출 동작 막기
-        
+
                 // 1. 데이터 수집
                 const formData = new FormData(supportForm);
                 const data = Object.fromEntries(formData.entries());
@@ -292,7 +297,32 @@ hr { border: 0; border-top: 1px solid #eee; margin: 15px 0; }
                 // 2. CSRF 토큰 정보 (Meta 태그에 설정해둔 값 읽기)
                 const token = document.querySelector('meta[name="_csrf"]')?.content;
                 const header = document.querySelector('meta[name="_csrf_header"]')?.content;
-        
+
+                if (!token || !header) {
+                    alert("보안 토큰을 찾을 수 없습니다.");
+                    return;
+                }
+
+                const requiredFields = [
+                    { el: companyNm, label: "업체명" },
+                    { el: phoneNum, label: "연락처" },
+                    { el: payDate, label: "결제일" },
+                    { el: gatheringTime, label: "행사기간" },
+                    { el: salary, label: "단가" },
+                    { el: costume, label: "복장" },
+                    { el: address, label: "주소" },
+                    { el: title, label: "행사명" },
+                    { el: content, label: "행사내용" }
+                ];
+
+                for (const field of requiredFields) {
+                    if (!field.el || field.el.value.trim() === "") {
+                        alert(`${field.label}을(를) 입력해주세요.`);
+                        field.el?.focus();
+                        return;
+                    }
+                }
+
                 // 3. fetch 전송
                 fetch('/inquiry02', {
                     method: 'POST',

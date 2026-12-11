@@ -3,7 +3,7 @@
 PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
-<!-- namespace="매퍼 인터페이스 경로" --> 
+<!-- namespace="매퍼 인터페이스 경로" -->
 <mapper namespace="com.safeg.user.mapper.InquiryMapper">
     <insert id="inquiryInsert" parameterType="InquiryVO">
         INSERT INTO inquiry (
@@ -18,10 +18,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             costume,
             address,
             gathering_time,
-            inquiry_type,
+            campaign_type,
             campaign_title,
-            agree,
-            agree_opt
+            P_INFO_AGREE,
+            A_INFO_AGREE,
+            PRIV_AGREE
         )
         VALUES (
             #{companyNm},
@@ -35,15 +36,16 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             #{costume},
             #{address},
             #{gatheringTime},
-            #{inquiryType},
+            #{campaignType},
             #{campaignTitle},
-            #{agree},
-            #{agreeOpt}
+            #{persInfoAgree},
+            #{hypeInfoAgree},
+            #{privAgree}
         )
     </insert>
 
-    <!-- 
-    
+    <!--
+
     support_id bigint auto_increment primary key COMMENT '서포트 Id',
     company_nm varchar(255) null COMMENT '업체명',
     user_id VARCHAR(50) null COMMENT '작성자Id',

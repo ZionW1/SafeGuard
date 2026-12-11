@@ -1,5 +1,7 @@
 package com.safeg.user.service;
 
+import java.util.List;
+
 public interface FcmService {
 
     /**
@@ -16,5 +18,7 @@ public interface FcmService {
      * @param body 알림 내용
      */
     public void sendMessage(String targetToken, String title, String body);
+
+    public List<String> specificFcmToken() throws Exception;
 
 }

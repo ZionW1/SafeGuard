@@ -23,7 +23,7 @@ public class InquiryVO {
     private String phoneNum;
     private String title;
     private String content;
-    private String type;
+    private String campaignType;
     private Integer salary;
 
     @DateTimeFormat(pattern = "yyyy-MM-dd")
@@ -36,10 +36,13 @@ public class InquiryVO {
     private String status;
     private String agree;
     private String agreeOpt;
+    private String hypeInfoAgree;
+    private String persInfoAgree;
+    private String privAgree;
     private String campaignTitle;
     private String costume;
     private String address;
-    
+
     private String answer;
     private String answerYn;
     private String answerAdmin;

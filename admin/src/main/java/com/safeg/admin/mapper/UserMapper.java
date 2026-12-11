@@ -52,7 +52,7 @@ public interface UserMapper {
 
     public int userAuthUpdate(@Param("id") String id, @Param("authRole") String authRole, @Param("authCode") String authCode) throws Exception;
 
-    public void guardTypeChange(UserVO userVO) throws Exception;
+    public int guardTypeChange(UserVO userVO) throws Exception;
 
     public void authChange(UserVO userVO) throws Exception;
 

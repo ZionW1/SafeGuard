@@ -7,6 +7,8 @@ import com.safeg.user.mapper.FcmMapper;
 
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -15,19 +17,7 @@ import org.springframework.stereotype.Service;
 public class FcmServiceImpl implements FcmService {
 
     @Autowired
-    private FcmMapper fcmMapper; 
-
-    @Override
-    public void updateFcmToken(String userId, String fcmToken) throws Exception {
-        // userId를 기반으로 해당 사용자의 FCM 토큰을 업데이트
-        log.info("userId + " + userId);
-        log.info("fcmToken + " + fcmToken);
-
-        int result = fcmMapper.updateFcmToken(userId, fcmToken);
-        if (result == 0) {
-            throw new Exception("FCM 토큰 업데이트 실패: 사용자 ID가 존재하지 않음");
-        }
-    }
+    private FcmMapper fcmMapper;
 
     @Override
     public void sendMessage(String targetToken, String title, String body) {
@@ -64,4 +54,20 @@ public class FcmServiceImpl implements FcmService {
         }
     }
 
+    @Override
+    public void updateFcmToken(String userId, String fcmToken) throws Exception {
+        // userId를 기반으로 해당 사용자의 FCM 토큰을 업데이트
+        log.info("userId + " + userId);
+        log.info("fcmToken + " + fcmToken);
+
+        int result = fcmMapper.updateFcmToken(userId, fcmToken);
+        if (result == 0) {
+            throw new Exception("FCM 토큰 업데이트 실패: 사용자 ID가 존재하지 않음");
+        }
+    }
+
+    @Override
+    public List<String> specificFcmToken() throws Exception {
+        return fcmMapper.specificFcmToken();
+    }
 }

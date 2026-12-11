@@ -72,6 +72,7 @@ public class UserVO {
     private String updatedAt;
     private int enabled;
     private String role;
+    private String roleNm;
 
     private String lastLoginAt;
     private String lastLoginIp;

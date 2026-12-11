@@ -35,7 +35,7 @@
             <i class="far fa-envelope"></i>
             <span>공지사항</span>
         </a>
-        
+
         <th:block sec:authorize="isAnonymous()">
             <a href="/inquiry01" class="nav-item">
                 <i class="fas fa-ad"></i>
@@ -58,9 +58,9 @@
         </th:block>
     </nav>
     <th:block layout:fragment="script"></th:block>
-    
+
     <script>
-        
+
         document.addEventListener("DOMContentLoaded", function() {
             // 1. 네비게이션 활성화 로직
             const currentPath = window.location.pathname;
@@ -76,13 +76,13 @@
             });
 
             // 2. 특정 프로필 업데이트 폼 비동기(Fetch) 제출 로직 (기존 코드 유지)
-            const formIds = ['updateFormMobile', 'updateForm']; 
+            const formIds = ['updateFormMobile', 'updateForm'];
             formIds.forEach(id => {
                 const form = document.getElementById(id);
                 if (form) {
                     form.addEventListener('submit', function(e) {
-                        e.preventDefault(); 
-                        
+                        e.preventDefault();
+
                         const csrfTokenTag = document.querySelector('meta[name="_csrf"]');
                         const csrfHeaderTag = document.querySelector('meta[name="_csrf_header"]');
                         if (!csrfTokenTag || !csrfHeaderTag) {
@@ -94,7 +94,7 @@
                         const csrfHeader = csrfHeaderTag.getAttribute('content');
                         const formData = new FormData(this);
                         const submitBtn = this.querySelector('.profile_save');
-                        
+
                         // 버튼 비활성화
                         if(submitBtn) {
                             submitBtn.disabled = true;
@@ -141,14 +141,14 @@
                         e.preventDefault();
                         return false;
                     }
-                    
+
                     form.setAttribute('data-submitted', 'true');
-                    
-                    const submitButtons = form.querySelectorAll('button[type="submit"], input[type="submit"]');
-                    submitButtons.forEach(btn => {
-                        btn.disabled = true;
-                        if(btn.tagName === 'BUTTON') btn.innerText = "처리 중...";
-                    });
+
+                    // const submitButtons = form.querySelectorAll('button[type="submit"], input[type="submit"]');
+                    // submitButtons.forEach(btn => {
+                    //     btn.disabled = true;
+                    //     if(btn.tagName === 'BUTTON') btn.innerText = "처리 중...";
+                    // });
                 });
             });
 
@@ -181,7 +181,7 @@
                         } else {
                             btn.disabled = false;
                         }
-                    }, 3000); 
+                    }, 3000);
                 });
             });
         });

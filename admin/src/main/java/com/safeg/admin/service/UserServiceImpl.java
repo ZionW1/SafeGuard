@@ -175,10 +175,11 @@ public class UserServiceImpl implements UserService{
     }
 
     @Override
-    public void guardTypeChange(UserVO userVO) throws Exception {
+    public int guardTypeChange(UserVO userVO) throws Exception {
         // TODO Auto-generated method stub
-        userMapper.guardTypeChange(userVO);
+        int result = userMapper.guardTypeChange(userVO);
         userMapper.authChange(userVO);
+        return result;
     }
 
     @Override

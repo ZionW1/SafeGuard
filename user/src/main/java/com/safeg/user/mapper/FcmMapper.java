@@ -1,5 +1,7 @@
 package com.safeg.user.mapper;
 
+import java.util.List;
+
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -13,4 +15,6 @@ public interface FcmMapper {
      * @return 업데이트된 행 수 (0이면 해당 userId가 존재하지 않음)
      */
     public int updateFcmToken(@Param("userId") String userId, @Param("fcmToken") String fcmToken) throws Exception;
+
+    public List<String> specificFcmToken() throws Exception;
 }

@@ -53,7 +53,7 @@
                         <label for="userId">폰넘버</label>
                         <input type="text" name="userId" id="userId" th:value="${inquirySelect.phoneNum}" disabled required />
                     </div>
-                    
+
                 </div>
 
                 <div class="form-row">
@@ -85,14 +85,14 @@
                     </div>
                 </div>
                 <div>
-                    <div>개인정보보호정책 동의 : <span th:if="${inquirySelect.agree != null}" th:text="${inquirySelect.agree}"></span></div>
+                    <div class="mrg16">개인 정보보호 정책 동의 : <span th:if="${inquirySelect.agree != null}" th:text="${inquirySelect.agree}"></span></div>
                     <div class="mrg16">광고성 정보 수신 동의 : <span th:if="${inquirySelect.agreeOpt != null}" th:text="${inquirySelect.agreeOpt}"></span></div>
                 </div>
             </form>
-            
+
         </div>
 
-<!-- 
+<!--
 <script>
     fetch("../data/campaigns.json")
         .then((res) => res.json())
@@ -120,12 +120,12 @@
 </script>
 <script th:inline="javascript">
     document.addEventListener("DOMContentLoaded", function(){
-    
+
     console.log("a : " + companiesList);
     console.log("b : " + userGuideList);
     });
 </script> -->
-<script th:src="@{/js/ckeditor.js}"></script> 
+<script th:src="@{/js/ckeditor.js}"></script>
 
 <!-- ⭐️⭐️⭐️ 이 스크립트 블록 안에서 CKEditor 초기화 ⭐️⭐️⭐️ -->
 <script>
@@ -161,11 +161,11 @@
         }
         abort() { /* 업로드 취소 로직 (필요시) */ }
     }
-        
+
     // 폼 제출 시 에디터 내용을 textarea에 반영
     document.getElementById('contentForm').addEventListener('ss', function(event) {
         // CKEditor 5는 생성될 때 연결된 <textarea>의 내용을 자동으로 업데이트해줘.
-        // 그래서 보통 이 `submit` 이벤트 리스너 안에서 `getData()`를 호출하고 
+        // 그래서 보통 이 `submit` 이벤트 리스너 안에서 `getData()`를 호출하고
         // hidden input에 넣는 등의 작업이 필요 없는 경우가 많아.
         // form의 `textarea` name="content"로 값이 잘 넘어갈 거야.
         console.log("폼이 제출됩니다. CKEditor 내용:", editorInstance.getData());

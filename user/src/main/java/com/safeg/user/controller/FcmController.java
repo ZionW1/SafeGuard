@@ -24,6 +24,13 @@ public class FcmController {
     @Autowired
     private FcmService fcmService;
 
+    // 테스트용 엔드포인트: /fcm/test?token=유저의토큰값
+    @GetMapping("/fcm/test")
+    @ResponseBody
+    public String sendTestPush(@RequestParam("token") String token) {
+        fcmService.sendMessage(token, "SafeGuard 알림 테스트", "푸시 알림이 정상적으로 도착했습니다!");
+        return "푸시 발송 요청 완료!";
+    }
 
     // 안드로이드 앱에서 토큰을 전송받아 user 테이블에 업데이트하는 API
     @PostMapping("/fcm/token")
@@ -38,11 +45,4 @@ public class FcmController {
         }
     }
 
-    // 테스트용 엔드포인트: /fcm/test?token=유저의토큰값
-    @GetMapping("/fcm/test")
-    @ResponseBody
-    public String sendTestPush(@RequestParam("token") String token) {
-        fcmService.sendMessage(token, "SafeGuard 알림 테스트", "푸시 알림이 정상적으로 도착했습니다!");
-        return "푸시 발송 요청 완료!";
-    }
 }

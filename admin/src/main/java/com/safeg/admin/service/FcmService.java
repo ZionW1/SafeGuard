@@ -26,4 +26,6 @@ public interface FcmService {
      */
     public List<String> bringFcmToken() throws Exception;
 
+    public List<String> specificFcmToken() throws Exception;
+
 }

@@ -16,4 +16,6 @@ public interface FcmMapper {
     public int updateFcmToken(@Param("userId") String userId, @Param("fcmToken") String fcmToken) throws Exception;
 
     public List<String> bringFcmToken() throws Exception;
+
+    public List<String> specificFcmToken() throws Exception;
 }

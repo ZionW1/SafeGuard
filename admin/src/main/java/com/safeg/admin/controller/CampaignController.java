@@ -139,34 +139,34 @@ public class CampaignController {
     // 등록 처리
     @PostMapping("/campaign04")
     public String campaign04(CampaignVO campaignVO) throws Exception {
-        // Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        // CustomUser customUser = (CustomUser) authentication.getPrincipal();
-        // int result = campaignService.campaignInsert(campaignVO);
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        CustomUser customUser = (CustomUser) authentication.getPrincipal();
+        int result = campaignService.campaignInsert(campaignVO);
 
-        // List<LocalDate> datesInRange = Stream.iterate(campaignVO.getEventPeriodStr(), date -> date.plusDays(1))
-        //     // startDate와 endDate 모두 포함
-        //     .limit(campaignVO.getEventPeriodEnd().toEpochDay() - campaignVO.getEventPeriodStr().toEpochDay() + 1)
-        //     .collect(Collectors.toList());
+        List<LocalDate> datesInRange = Stream.iterate(campaignVO.getEventPeriodStr(), date -> date.plusDays(1))
+            // startDate와 endDate 모두 포함
+            .limit(campaignVO.getEventPeriodEnd().toEpochDay() - campaignVO.getEventPeriodStr().toEpochDay() + 1)
+            .collect(Collectors.toList());
 
-        // if (campaignVO.getLeaderList() != null && !campaignVO.getLeaderList().isEmpty()) {
-        //     int index = 0;
+        if (campaignVO.getLeaderList() != null && !campaignVO.getLeaderList().isEmpty()) {
+            int index = 0;
 
-        //     // 1. 추출된 각각의 날짜를 순회합니다.
-        //     for (LocalDate date : datesInRange) {
-        //         // 2. 발급된 campaignId를 모든 인솔자 데이터에 세팅
-        //         for (CampLeaderVO leader : campaignVO.getLeaderList()) {
-        //             // 사용자가 선택하지 않아 빈 값으로 넘어온 항목은 제외하는 방어 코드
-        //             if (leader.getLeaderId() != null && !leader.getLeaderId().isEmpty()) {
-        //                 leader.setCampaignId(campaignVO.getCampaignId());
-        //                 leader.setApplyDate(date);
-        //                 index++;
+            // 1. 추출된 각각의 날짜를 순회합니다.
+            for (LocalDate date : datesInRange) {
+                // 2. 발급된 campaignId를 모든 인솔자 데이터에 세팅
+                for (CampLeaderVO leader : campaignVO.getLeaderList()) {
+                    // 사용자가 선택하지 않아 빈 값으로 넘어온 항목은 제외하는 방어 코드
+                    if (leader.getLeaderId() != null && !leader.getLeaderId().isEmpty()) {
+                        leader.setCampaignId(campaignVO.getCampaignId());
+                        leader.setApplyDate(date);
+                        index++;
 
-        //                 campaignService.campLeaderInsert(leader, index); // 3. 인솔자 대량(Batch) 등록 실행
-        //             }
-        //         }
-        //     }
-        // }
-        int result = 1;
+                        campaignService.campLeaderInsert(leader, index); // 3. 인솔자 대량(Batch) 등록 실행
+                    }
+                }
+            }
+        }
+
         if(result > 0){
             List<String> bringFcmToken = fcmService.bringFcmToken(); // 예: 역할/상태 조건 추가 가능
 
